@@ -1,0 +1,16 @@
+{
+  "name": "爆款工作台 · 把爆款拆成可执行的规则",
+  "short_name": "爆款工作台",
+  "description": "中文爆款内容工作台：贴一段文案，拆出钩子、结构、评分与可改编脚本。本地优先、无需注册、离线可用。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#f4efe6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
