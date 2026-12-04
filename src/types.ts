@@ -96,10 +96,14 @@ export interface GeneratedBreakdown {
   reminder: string          // 提醒/翻车点
 }
 
+/** 评分权重：6 个维度的相对权重（会归一化到总和 1） */
+export type ScoreWeights = Record<string, number>
+
 /** 设置 */
 export interface Settings {
   aiBaseUrl: string
   aiApiKey: string
   aiModel: string
   useAI: boolean
+  weights: ScoreWeights
 }

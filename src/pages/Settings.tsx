@@ -1,6 +1,7 @@
 import type { Settings } from '../types'
 import { saveSettings } from '../lib/storage'
 import { useToast } from '../lib/useToast'
+import { DEFAULT_WEIGHTS, DIMENSION_LABELS } from '../lib/scoring'
 
 export default function SettingsPage({ settings, setSettings }: {
   settings: Settings
@@ -34,6 +35,29 @@ export default function SettingsPage({ settings, setSettings }: {
       </div>
 
       <div className="card">
+        <div className="card-title">评分权重 <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 12 }}>拖滑块调整各维度的重要性，系统自动归一化</span></div>
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 18 }}>
+          不同赛道看重的点不同：带货可加重「价值明确」，涨粉可加重「悬念缺口」。调整后，工作台的评分会立即按新权重计算。
+        </p>
+        {Object.keys(DIMENSION_LABELS).map((key) => {
+          const pct = Math.round((settings.weights[key] ?? 0) * 100)
+          return (
+            <div className="weight-row" key={key}>
+              <span className="weight-label">{DIMENSION_LABELS[key]}</span>
+              <input
+                type="range" min="0" max="40" step="1"
+                value={Math.round((settings.weights[key] ?? 0) * 100)}
+                onChange={(e) => update({ weights: { ...settings.weights, [key]: Number(e.target.value) / 100 } })}
+                style={{ flex: 1, accentColor: 'var(--accent)' }}
+              />
+              <span className="weight-val">{pct}</span>
+            </div>
+          )
+        })}
+        <button className="btn btn-ghost btn-sm" style={{ marginTop: 16 }} onClick={() => { update({ weights: { ...DEFAULT_WEIGHTS } }); show('权重已恢复默认') }}>恢复默认权重</button>
+      </div>
+
+      <div className="card">
         <div className="card-title">AI 接口配置</div>
         <div style={{ display: 'grid', gap: 14 }}>
           <div>
@@ -52,7 +76,7 @@ export default function SettingsPage({ settings, setSettings }: {
         <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 12 }}>
           🔒 Key 只存在你自己的浏览器 localStorage 里，不会上传到任何服务器。AI 不可用时会自动降级为本地引擎，功能不中断。
         </p>
-        <button className="btn btn-ghost btn-sm" style={{ marginTop: 14 }} onClick={() => { update({ aiBaseUrl: 'https://api.openai.com/v1', aiApiKey: '', aiModel: 'gpt-4o-mini', useAI: false }); show('已重置') }}>重置配置</button>
+        <button className="btn btn-ghost btn-sm" style={{ marginTop: 14 }} onClick={() => { update({ aiBaseUrl: 'https://api.openai.com/v1', aiApiKey: '', aiModel: 'gpt-4o-mini', useAI: false, weights: { ...DEFAULT_WEIGHTS } }); show('已重置') }}>重置配置</button>
       </div>
 
       <div className="card">

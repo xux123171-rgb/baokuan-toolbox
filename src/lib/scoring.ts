@@ -1,9 +1,29 @@
 // 可解释评分引擎：6 维度 + 正则证据 + 改进建议
 // 对标 instagram-agent-skill 的 hookscore.py，但做中文适配。
-import type { HookFormula, ScoreDimension, ScoreResult } from '../types'
+import type { HookFormula, ScoreDimension, ScoreResult, ScoreWeights } from '../types'
 import hooksData from '../data/hooks.json'
 
 const hooks = hooksData as HookFormula[]
+
+/** 6 个评分维度的默认权重（总和为 1） */
+export const DEFAULT_WEIGHTS: ScoreWeights = {
+  specificity: 0.22,
+  contrast: 0.18,
+  emotion: 0.16,
+  curiosity: 0.2,
+  value: 0.16,
+  cta: 0.08,
+}
+
+/** 维度展示名，供设置页共用 */
+export const DIMENSION_LABELS: Record<string, string> = {
+  specificity: '具体性',
+  contrast: '反差感',
+  emotion: '情绪强度',
+  curiosity: '悬念缺口',
+  value: '价值明确',
+  cta: '行动引导',
+}
 
 interface Rule {
   key: string
@@ -111,9 +131,16 @@ export function matchHooks(text: string): HookFormula[] {
   return found.slice(0, 4)
 }
 
-/** 对一段文案做 6 维度可解释评分 */
-export function scoreText(input: string): ScoreResult {
+/** 对一段文案做 6 维度可解释评分。weights 可选，传入则归一化后使用。 */
+export function scoreText(input: string, weights?: ScoreWeights): ScoreResult {
   const text = input.trim()
+  // 合并默认值与自定义权重，并归一化到总和 1
+  const raw: ScoreWeights = { ...DEFAULT_WEIGHTS, ...(weights || {}) }
+  const totalW = Object.values(raw).reduce((s, w) => s + (Number(w) > 0 ? Number(w) : 0), 0) || 1
+  const normalized: ScoreWeights = Object.fromEntries(
+    Object.entries(raw).map(([k, w]) => [k, (Number(w) > 0 ? Number(w) : 0) / totalW]),
+  )
+
   const dimensions: ScoreDimension[] = RULES.map((rule) => {
     let score = 45 // 基准分
     const evidence: string[] = []
@@ -128,7 +155,7 @@ export function scoreText(input: string): ScoreResult {
       key: rule.key,
       label: rule.label,
       score,
-      weight: rule.weight,
+      weight: normalized[rule.key] ?? rule.weight,
       evidence: evidence.length ? evidence.slice(0, 3) : ['未检测到明显信号'],
       tip: rule.tip,
     }

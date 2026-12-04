@@ -33,7 +33,7 @@ export default function Workbench({ settings, onSaved }: {
   async function run() {
     if (input.trim().length < 8) { show('请至少输入 8 个字'); return }
     setLoading(true)
-    const score = scoreText(input)
+    const score = scoreText(input, settings.weights)
     const breakdown = await aiAnalyze(input, score, track, settings)
     setResult({ score, breakdown })
     setAiUsed(settings.useAI && !!settings.aiApiKey)

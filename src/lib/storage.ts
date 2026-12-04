@@ -1,5 +1,6 @@
 // 本地持久化：报告与设置。用 localStorage，无后端依赖，隐私友好。
 import type { Report, Settings } from '../types'
+import { DEFAULT_WEIGHTS } from './scoring'
 
 const REPORT_KEY = 'baokuan_reports_v1'
 const SETTINGS_KEY = 'baokuan_settings_v1'
@@ -9,6 +10,7 @@ const DEFAULT_SETTINGS: Settings = {
   aiApiKey: '',
   aiModel: 'gpt-4o-mini',
   useAI: false,
+  weights: { ...DEFAULT_WEIGHTS },
 }
 
 export function loadReports(): Report[] {
@@ -38,7 +40,14 @@ export function clearReports(): Report[] {
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS
+    if (!raw) return DEFAULT_SETTINGS
+    const parsed = JSON.parse(raw)
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      // 权重逐个维度合并，兼容旧版本/缺字段的设置
+      weights: { ...DEFAULT_WEIGHTS, ...(parsed.weights || {}) },
+    }
   } catch { return DEFAULT_SETTINGS }
 }
 

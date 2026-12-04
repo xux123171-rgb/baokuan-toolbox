@@ -45,6 +45,20 @@ test('评分：6 个维度齐全且权重和为 1', () => {
   assert.ok(Math.abs(sum - 1) < 1e-6, `权重和应为 1，实际 ${sum}`)
 })
 
+test('评分：自定义权重被归一化到总和 1', () => {
+  const r = scoreText('任意文案', { specificity: 40, contrast: 30, emotion: 20, curiosity: 10, value: 0, cta: 0 })
+  const sum = r.dimensions.reduce((s, d) => s + d.weight, 0)
+  assert.ok(Math.abs(sum - 1) < 1e-6, `自定义权重应归一化为 1，实际 ${sum}`)
+  assert.equal(r.dimensions.find((d) => d.key === 'specificity').weight, 0.4)
+})
+
+test('评分：权重改变会影响总分（偏向不同维度）', () => {
+  const text = '评论区聊聊你的看法'  // CTA 强、其他维度弱
+  const ctaHeavy = scoreText(text, { specificity: 0, contrast: 0, emotion: 0, curiosity: 0, value: 0, cta: 100 })
+  const specHeavy = scoreText(text, { specificity: 100, contrast: 0, emotion: 0, curiosity: 0, value: 0, cta: 0 })
+  assert.ok(ctaHeavy.total > specHeavy.total, `偏重 CTA 应更高：${ctaHeavy.total} vs ${specHeavy.total}`)
+})
+
 test('评分：每个维度都有证据和改进建议', () => {
   const r = scoreText('新手妈妈注意了，这条能帮你省下三千块')
   for (const d of r.dimensions) {

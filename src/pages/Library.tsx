@@ -6,25 +6,32 @@ import type { Breakdown } from '../types'
 const breakdowns = breakdownsData as Breakdown[]
 const tracks = tracksData as any[]
 
+const PAGE_SIZE = 12
+
 export default function Library() {
   const [filter, setFilter] = useState('全部')
   const [query, setQuery] = useState('')
   const [detail, setDetail] = useState<Breakdown | null>(null)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const filtered = breakdowns.filter((b) => {
     const matchTrack = filter === '全部' || b.track === filter
     const matchQuery = !query || (b.title + b.hook + b.dna?.keywords?.join('')).toLowerCase().includes(query.toLowerCase())
     return matchTrack && matchQuery
   })
+  const visible = filtered.slice(0, visibleCount)
+
+  function selectTrack(name: string) { setFilter(name); setVisibleCount(PAGE_SIZE) }
+  function onQuery(v: string) { setQuery(v); setVisibleCount(PAGE_SIZE) }
 
   return (
     <>
       <div className="card">
         <div className="card-title">搜索与筛选 <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 12 }}>共 {breakdowns.length} 条深度拆解</span></div>
-        <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索标题、钩子、关键词…" />
+        <input type="text" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="搜索标题、钩子、关键词…" />
         <div className="chips" style={{ marginTop: 14 }}>
-          <button className={`chip ${filter === '全部' ? 'active' : ''}`} onClick={() => setFilter('全部')}>全部</button>
-          {tracks.map((t) => <button key={t.id} className={`chip ${filter === t.name ? 'active' : ''}`} onClick={() => setFilter(t.name)}>{t.name}</button>)}
+          <button className={`chip ${filter === '全部' ? 'active' : ''}`} onClick={() => selectTrack('全部')}>全部</button>
+          {tracks.map((t) => <button key={t.id} className={`chip ${filter === t.name ? 'active' : ''}`} onClick={() => selectTrack(t.name)}>{t.name}</button>)}
         </div>
       </div>
 
@@ -49,7 +56,7 @@ export default function Library() {
         </div>
       ) : (
         <div className="grid">
-          {filtered.map((b) => (
+          {visible.map((b) => (
             <div className="case-card" key={b.id} onClick={() => setDetail(b)} style={{ cursor: 'pointer' }}>
               <span className="track-tag">{b.track}</span>
               <h3>{b.title}</h3>
@@ -63,6 +70,13 @@ export default function Library() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {!detail && visibleCount < filtered.length && (
+        <div style={{ textAlign: 'center', marginTop: 20 }}>
+          <button className="btn btn-ghost" onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}>
+            加载更多（已显示 {visible.length} / {filtered.length}）
+          </button>
         </div>
       )}
       {filtered.length === 0 && !detail && <div className="card empty"><div className="big">🔍</div><p>没有匹配的案例，换个关键词试试</p></div>}
