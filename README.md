@@ -9,7 +9,7 @@
 | 模块 | 说明 |
 |---|---|
 | ⚡ 拆解工作台 | 贴文案 → 6 维评分（附证据）+ 命中公式 + 报告 + 改编脚本 + A/B 变体 + 屏幕文字 + 翻车提醒 |
-| 📚 案例库 | 36 条深度拆解，每条带 Viral DNA（逐镜时间轴 / 关键词锚点 / 情绪曲线 / 转化逻辑），可按赛道筛选、搜索 |
+| 📚 案例库 | 48 条深度拆解，每条带 Viral DNA（逐镜时间轴 / 关键词锚点 / 情绪曲线 / 转化逻辑），可按赛道筛选、搜索 |
 | 🗂 我的报告 | 本地保存历史报告（最多 50 条），一键复制 Markdown |
 | ⚙️ 设置 | 可选接入任意 OpenAI 兼容 API 做 AI 增强改编；不填则用内置本地引擎 |
 
@@ -31,10 +31,11 @@ npm run build      # 类型检查 + 打包到 dist/
 npm run preview    # 本地预览构建产物
 ```
 
-数据自检：
+数据自检与单元测试：
 
 ```bash
-npm run validate
+npm run validate   # 校验结构化数据契约
+npm test           # 运行评分/拆解引擎的 12 项单元测试（零新增依赖）
 ```
 
 ## 为什么不做一个"静态清单"
@@ -52,7 +53,7 @@ src/
 ├── types.ts              # 数据契约（核心）
 ├── data/
 │   ├── tracks.json       # 12 赛道
-│   ├── breakdowns.json   # 36 条拆解（含 Viral DNA）
+│   ├── breakdowns.json   # 48 条拆解（含 Viral DNA）
 │   └── hooks.json        # 40+ 条结构化钩子公式
 ├── lib/
 │   ├── scoring.ts        # 可解释 6 维评分引擎
@@ -68,7 +69,7 @@ scripts/
 
 ## 数据来源
 
-原始数据（36 条拆解 + 12 赛道）由项目作者整理，`scripts/build_data.py` 将其升级为结构化数据：
+原始数据（36 条拆解 + 12 赛道）由项目作者整理，`scripts/build_data.py` 将其升级为结构化数据，并补充 12 条结构范式案例（共 48 条）：
 - 每条拆解补充 `dna`（钩子点 / 逐镜 beats / 关键词 / 情绪曲线 / 转化逻辑）和质量分
 - 钩子库重建为带 `template / example / on_screen / trap / match 正则 / score_base` 的可执行结构
 

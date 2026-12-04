@@ -4,6 +4,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+- 单元测试：`npm test`，用 Node 内置 test runner + esbuild 打包，覆盖评分、匹配、拆解、数据契约共 12 项，零新增依赖
+- 12 条结构范式案例，案例库从 36 扩到 48 条（每赛道 4 条）
+
+### 修复
+- 具体性评分的中文数字误报："千万别"被误判为"千万"数字，已加否定词排除
+
 ## [1.0.0] - 2026-12-05
 
 ### 新增

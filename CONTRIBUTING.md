@@ -15,13 +15,15 @@
 npm install          # 安装依赖
 npm run dev          # 本地开发
 npm run validate     # 数据契约校验
+npm test             # 引擎单元测试
 npm run build        # 类型检查 + 构建
 ```
 
 提交前请确认：
 1. `npm run validate` 通过（数据结构没退化）
-2. `npm run build` 通过（TypeScript 严格模式无报错）
-3. 若改了数据，附上数据来源或说明
+2. `npm test` 通过（评分/拆解逻辑没被破坏）
+3. `npm run build` 通过（TypeScript 严格模式无报错）
+4. 若改了数据，附上数据来源或说明
 
 ## 数据规范
 

@@ -18,14 +18,14 @@ interface Rule {
 
 const NUM = /\d/
 // 中文数字 + 量词（三千块、两万、三分钟、十万个…）
-const CN_NUM = /[一二三四五六七八九十百千万两]\s*(块|元|万|个|天|周|月|年|分钟|秒|倍|成|步|招|条|次)/
+const CN_NUM = /[一二三四五六七八九十百千万两]\s*(块|元|万|个|天|周|月|年|分钟|秒|倍|成|步|招|条|次)(?!别|不|能|会|要)/
 const RULES: Rule[] = [
   {
     key: 'specificity',
     label: '具体性',
     weight: 0.22,
     positives: [
-      { re: /\d|一|二|三|四|五|六|七|八|九|十|万|千|百|两/, bonus: 22, evidence: '含具体数字，增强可信度' },
+      { re: /\d/, bonus: 22, evidence: '含具体数字，增强可信度' },
       { re: /\d+\s*(天|周|月|年|小时|分钟|秒|块|元|个|倍|%)/, bonus: 14, evidence: '数字带单位，量化到位' },
       { re: CN_NUM, bonus: 14, evidence: '中文数字带量词，量化到位' },
       { re: /[A-Za-z]{3,}/, bonus: 8, evidence: '含专有名词/英文术语' },
