@@ -76,15 +76,33 @@ export default function BatchWorkbench({ settings, onSaved }: {
     show(`已保存 ${items.length} 条到我的报告`)
   }
 
-  async function exportAll() {
-    if (!items.length) return
+  function buildMarkdown(): string {
     const dims = items[0].score.dimensions.map((d) => d.label).join(' / ')
     const header = `# 批量爆款拆解（${items.length} 条）\n\n> 赛道：${track}　评分维度：${dims}　生成时间：${new Date().toLocaleString('zh-CN')}\n\n`
     const body = items.map((it, i) => `---\n\n## ${i + 1}. [${it.score.total}分 ${it.score.grade}] ${it.text.slice(0, 40)}\n\n${reportToMarkdown(toReport(it, track, i))}`).join('\n\n')
+    return header + body
+  }
+
+  async function exportAll() {
+    if (!items.length) return
     try {
-      await navigator.clipboard.writeText(header + body)
+      await navigator.clipboard.writeText(buildMarkdown())
       show('已复制全部报告为 Markdown')
     } catch { show('复制失败，请手动选择') }
+  }
+
+  function downloadAll() {
+    if (!items.length) return
+    const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `批量爆款拆解_${items.length}条_${new Date().toISOString().slice(0, 10)}.md`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    show('已下载 .md 文件')
   }
 
   const scores = items.map((it) => it.score.total)
@@ -133,8 +151,9 @@ export default function BatchWorkbench({ settings, onSaved }: {
             <div className="card-title">
               <span className="num">02</span> 拆解结果（按分数排序）
               <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-                <button className="btn btn-ghost btn-sm" onClick={exportAll}>📋 复制全部</button>
-                <button className="btn btn-primary btn-sm" onClick={saveAll}>💾 全部保存</button>
+                <button className="btn btn-ghost btn-sm" onClick={exportAll}>复制全部</button>
+                <button className="btn btn-ghost btn-sm" onClick={downloadAll}>下载 .md</button>
+                <button className="btn btn-primary btn-sm" onClick={saveAll}>全部保存</button>
               </span>
             </div>
             <div className="batch-list">

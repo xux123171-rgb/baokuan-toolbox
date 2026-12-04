@@ -55,6 +55,21 @@ export function saveSettings(s: Settings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s))
 }
 
+/** 把报告以 .md 文件下载到本地（零依赖，用 Blob + a[download]） */
+export function downloadMarkdown(r: Report): void {
+  const md = reportToMarkdown(r)
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  const safe = r.input.slice(0, 16).replace(/[\\/:*?"<>|\s]+/g, '_') || 'report'
+  a.download = `爆款拆解_${safe}_${new Date(r.createdAt).toISOString().slice(0, 10)}.md`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /** 导出为可复制的 Markdown */
 export function reportToMarkdown(r: Report): string {
   const dims = r.score.dimensions.map((d) => `- ${d.label}: ${d.score} 分（权重 ${(d.weight * 100).toFixed(0)}%）— ${d.evidence[0]}`).join('\n')

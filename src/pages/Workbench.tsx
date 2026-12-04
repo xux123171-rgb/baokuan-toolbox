@@ -4,7 +4,7 @@ import { scoreText } from '../lib/scoring'
 import { aiAnalyze } from '../lib/analyzer'
 import tracksData from '../data/tracks.json'
 import breakdownsData from '../data/breakdowns.json'
-import { saveReport, reportToMarkdown } from '../lib/storage'
+import { saveReport, reportToMarkdown, downloadMarkdown } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 import BatchWorkbench from './BatchWorkbench'
 
@@ -58,16 +58,31 @@ export default function Workbench({ settings, onSaved }: {
     show('已保存到我的报告')
   }
 
+  function currentReport(id = '0'): Report {
+    return {
+      id, createdAt: Date.now(), input: input.trim(), track,
+      score: result!.score, breakdown: result!.breakdown, aiEnhanced: aiUsed,
+    }
+  }
+
   async function copyAll() {
     if (!result) return
-    const report: Report = {
-      id: '0', createdAt: Date.now(), input, track,
-      score: result.score, breakdown: result.breakdown, aiEnhanced: aiUsed,
-    }
     try {
-      await navigator.clipboard.writeText(reportToMarkdown(report))
+      await navigator.clipboard.writeText(reportToMarkdown(currentReport()))
       show('已复制完整报告')
     } catch { show('复制失败，请手动选择') }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault()
+      if (!loading) run()
+    }
+  }
+
+  async function copyText(text: string, what: string) {
+    try { await navigator.clipboard.writeText(text); show(`已复制${what}`) }
+    catch { show('复制失败，请手动选择') }
   }
 
   return (
@@ -82,7 +97,15 @@ export default function Workbench({ settings, onSaved }: {
       <div className="card">
         <div className="card-title"><span className="num">01</span> 输入你的文案</div>
         <label>粘贴一段短视频口播/文案（8 字以上）</label>
-        <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="例如：别再天天练腹肌了，真相是减脂根本不靠卷腹…" />
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="例如：别再天天练腹肌了，真相是减脂根本不靠卷腹…"
+        />
+        <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 6 }}>
+          提示：按 <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> 可快速开始拆解
+        </p>
         <div className="row" style={{ marginTop: 14, alignItems: 'flex-end' }}>
           <div>
             <label>赛道</label>
@@ -119,7 +142,7 @@ export default function Workbench({ settings, onSaved }: {
                     <span className="v">{d.score}</span>
                   </div>
                   <div className="dim-bar"><div className="dim-fill" style={{ width: `${d.score}%`, background: DIM_COLORS[d.key] }} /></div>
-                  <div className="dim-evidence">{d.evidence[0]}</div>
+                  <div className="dim-evidence" title={d.tip}>{d.evidence[0]}</div>
                 </div>
               ))}
             </div>
@@ -135,22 +158,29 @@ export default function Workbench({ settings, onSaved }: {
 
           <div className="card">
             <div className="card-title"><span className="num">03</span> 拆解报告</div>
-            <div className="block"><h4>钩子诊断</h4><p>{result.breakdown.hook}</p></div>
             <div className="block">
-              <h4>结构拆解</h4>
+              <h4>钩子诊断 <button className="inline-copy" onClick={() => copyText(result.breakdown.hook, '钩子诊断')}>复制</button></h4>
+              <p>{result.breakdown.hook}</p>
+            </div>
+            <div className="block">
+              <h4>结构拆解 <button className="inline-copy" onClick={() => copyText(result.breakdown.structure.map((s, i) => `${i + 1}. ${s}`).join('\n'), '结构拆解')}>复制</button></h4>
               <ol>{result.breakdown.structure.map((s, i) => <li key={i}>{s}</li>)}</ol>
             </div>
             <div className="block"><h4>关键词锚点</h4><p>{result.breakdown.keywords.join(' / ')}</p></div>
-            <div className="block"><h4>改编脚本</h4><pre className="script">{result.breakdown.rewrite}</pre></div>
             <div className="block">
-              <h4>A/B 变体</h4>
+              <h4>改编脚本 <button className="inline-copy" onClick={() => copyText(result.breakdown.rewrite, '改编脚本')}>复制</button></h4>
+              <pre className="script">{result.breakdown.rewrite}</pre>
+            </div>
+            <div className="block">
+              <h4>A/B 变体 <button className="inline-copy" onClick={() => copyText(result.breakdown.variants.map((v, i) => `变体${'ABC'[i] || i + 1}：${v}`).join('\n'), 'A/B 变体')}>复制</button></h4>
               <ol>{result.breakdown.variants.map((v, i) => <li key={i}>{v}</li>)}</ol>
             </div>
             <div className="block"><h4>屏幕文字建议</h4><ul>{result.breakdown.on_screen.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
-            <div className="block" style={{ borderColor: 'rgba(255,122,69,.5)' }}><h4>⚠️ 翻车提醒</h4><p>{result.breakdown.reminder}</p></div>
-            <div className="row" style={{ marginTop: 16 }}>
-              <button className="btn btn-primary" onClick={save}>💾 保存报告</button>
-              <button className="btn btn-ghost" onClick={copyAll}>📋 复制完整报告</button>
+            <div className="block warn"><h4>翻车提醒</h4><p>{result.breakdown.reminder}</p></div>
+            <div className="report-actions" style={{ marginTop: 16 }}>
+              <button className="btn btn-primary" onClick={save}>保存报告</button>
+              <button className="btn btn-ghost" onClick={copyAll}>复制完整报告</button>
+              <button className="btn btn-ghost" onClick={() => result && downloadMarkdown(currentReport())}>下载 .md</button>
             </div>
           </div>
         </>
