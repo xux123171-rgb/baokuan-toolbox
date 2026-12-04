@@ -126,6 +126,24 @@ test('拆解：变体带赛道标注', () => {
   assert.ok(bd.variants.every((v) => v.includes('生活Vlog')), `变体应带赛道标注：${bd.variants}`)
 })
 
+test('批量拆解：多条产出完整且可按分数降序排序', () => {
+  const lines = [
+    '谁说涨粉要靠日更？我用3条视频推翻它。直到赔了两万，我才明白合同里那行字的分量。',
+    '别再天天练腹肌了，真相是减脂根本不靠卷腹。30天从0到10万粉，方法就三步。',
+    '新手妈妈注意了，这条能帮你省下三千块。我踩过坑，千万别急着交定金。',
+    '30岁还没存款的人，不是不努力，是没选对赛道。看完这条，少走五年弯路。',
+  ]
+  const results = lines.map((text) => {
+    const score = scoreText(text)
+    return { text, score, breakdown: localAnalyze(text, score, '口播干货') }
+  }).sort((a, b) => b.score.total - a.score.total)
+  assert.equal(results.length, 4)
+  for (const r of results) {
+    assert.ok(r.breakdown.hook && r.breakdown.rewrite && r.breakdown.variants.length === 3, '每条都应有完整拆解')
+  }
+  assert.ok(results.every((r, i) => i === 0 || results[i - 1].score.total >= r.score.total), '应按总分降序')
+})
+
 // ---------- 数据契约 ----------
 test('数据：结构化钩子库字段完整、正则合法', () => {
   const hooks = require(path.join(root, 'src', 'data', 'hooks.json'))

@@ -6,6 +6,7 @@ import tracksData from '../data/tracks.json'
 import breakdownsData from '../data/breakdowns.json'
 import { saveReport, reportToMarkdown } from '../lib/storage'
 import { useToast } from '../lib/useToast'
+import BatchWorkbench from './BatchWorkbench'
 
 const tracks = tracksData as any[]
 const SAMPLES = [
@@ -28,6 +29,7 @@ export default function Workbench({ settings, onSaved }: {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{ score: ScoreResult; breakdown: GeneratedBreakdown } | null>(null)
   const [aiUsed, setAiUsed] = useState(false)
+  const [mode, setMode] = useState<'single' | 'batch'>('single')
   const { toast, show } = useToast()
 
   async function run() {
@@ -70,6 +72,13 @@ export default function Workbench({ settings, onSaved }: {
 
   return (
     <>
+      <div className="mode-switch">
+        <button className={mode === 'single' ? 'active' : ''} onClick={() => setMode('single')}>单条精拆{settings.useAI ? ' · AI' : ''}</button>
+        <button className={mode === 'batch' ? 'active' : ''} onClick={() => setMode('batch')}>批量拆解 · 本地</button>
+      </div>
+
+      {mode === 'batch' ? <BatchWorkbench settings={settings} onSaved={onSaved} /> : (
+      <>
       <div className="card">
         <div className="card-title"><span className="num">01</span> 输入你的文案</div>
         <label>粘贴一段短视频口播/文案（8 字以上）</label>
@@ -157,6 +166,8 @@ export default function Workbench({ settings, onSaved }: {
         </div>
       )}
       {toast && <div className="toast">{toast}</div>}
+      </>
+      )}
     </>
   )
 }
