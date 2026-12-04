@@ -231,6 +231,32 @@ test('AI 通道：```json 代码块包裹也能解析', async () => {
   }
 })
 
+test('AI 通道：返回脏数组元素时按字段回退本地值', async () => {
+  const originalFetch = globalThis.fetch
+  const dirty = {
+    ...AI_JSON,
+    structure: ['0-3s', 42, null, '20-30s'],   // 混入数字与 null
+    variants: [{ bad: 1 }, 'B'],                // 混入对象
+    keywords: [],                               // 空数组应回退
+  }
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: JSON.stringify(dirty) } }] }),
+  })
+  try {
+    const text = '别再乱买东西了，真相是刚需。评论区聊聊。'
+    const score = scoreText(text)
+    const local = localAnalyze(text, score, '测评开箱')
+    const bd = await aiAnalyze(text, score, '测评开箱', AI_SETTINGS)
+    assert.deepEqual(bd.structure, ['0-3s', '20-30s'], '脏元素应被过滤')
+    assert.deepEqual(bd.variants, ['B'], '对象元素应被过滤')
+    assert.deepEqual(bd.keywords, local.keywords, '空数组应回退本地关键词')
+    assert.ok(!bd.reminder.includes('AI 不可用'), '仅字段回退，整体不算降级')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('AI 通道：请求失败自动降级为本地引擎', async () => {
   const originalFetch = globalThis.fetch
   globalThis.fetch = async () => ({ ok: false, status: 500 })

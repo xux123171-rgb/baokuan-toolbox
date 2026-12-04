@@ -105,6 +105,13 @@ function parseJsonLoose(content: string): any {
   return JSON.parse(s)
 }
 
+/** 只保留非空字符串项，避免模型返回脏数据（数字/对象/null）污染 UI；全无效则回退 */
+function stringArray(value: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return fallback
+  const cleaned = value.filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+  return cleaned.length ? cleaned : fallback
+}
+
 /** AI 增强拆解（可选，走 OpenAI 兼容端点） */
 export async function aiAnalyze(
   input: string,
@@ -133,48 +140,48 @@ hook(字符串), structure(字符串数组3项), keywords(字符串数组), rewr
 命中公式：${score.matched_hooks.map(h => h.name).join('、') || '无'}`
 
   try {
-  // 请求体：智谱推理模型（4.7 / 4.5 / z1）需关闭思考，否则 token 全花在推理上、正文为空
-  const model = settings.aiModel.toLowerCase()
-  const isReasoning = /4\.7|4\.5|z1|thinking|reasoner|r1|deepseek-r1|o[13]/.test(model)
-  const payload: Record<string, any> = {
-    model: settings.aiModel,
-    messages: [{ role: 'user', content: prompt }],
-    temperature: 0.7,
-    max_tokens: 1500,
-  }
-  if (isReasoning) payload.thinking = { type: 'disabled' }
-
-  const url = `${settings.aiBaseUrl.replace(/\/$/, '')}/chat/completions`
-  let content = ''
-  // 免费模型偶发 429 限流，自动重试（最多 3 次）
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${settings.aiApiKey}`,
-      },
-      body: JSON.stringify(payload),
-    })
-    if (resp.status === 429 && attempt < 2) {
-      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)))
-      continue
+    // 请求体：智谱推理模型（4.7 / 4.5 / z1）需关闭思考，否则 token 全花在推理上、正文为空
+    const model = settings.aiModel.toLowerCase()
+    const isReasoning = /4\.7|4\.5|z1|thinking|reasoner|r1|deepseek-r1|o[13]/.test(model)
+    const payload: Record<string, any> = {
+      model: settings.aiModel,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
+      max_tokens: 1500,
     }
-    if (!resp.ok) throw new Error(`AI HTTP ${resp.status}`)
-    const data = await resp.json()
-    content = data.choices?.[0]?.message?.content || ''
-    if (content) break
-  }
-  if (!content) throw new Error('AI 返回为空')
-  const parsed = parseJsonLoose(typeof content === 'string' ? content : JSON.stringify(content))
+    if (isReasoning) payload.thinking = { type: 'disabled' }
+
+    const url = `${settings.aiBaseUrl.replace(/\/$/, '')}/chat/completions`
+    let content = ''
+    // 免费模型偶发 429 限流，自动重试（最多 3 次）
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${settings.aiApiKey}`,
+        },
+        body: JSON.stringify(payload),
+      })
+      if (resp.status === 429 && attempt < 2) {
+        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)))
+        continue
+      }
+      if (!resp.ok) throw new Error(`AI HTTP ${resp.status}`)
+      const data = await resp.json()
+      content = data.choices?.[0]?.message?.content || ''
+      if (content) break
+    }
+    if (!content) throw new Error('AI 返回为空')
+    const parsed = parseJsonLoose(typeof content === 'string' ? content : JSON.stringify(content))
     return {
-      hook: parsed.hook || base.hook,
-      structure: Array.isArray(parsed.structure) ? parsed.structure : base.structure,
-      keywords: Array.isArray(parsed.keywords) ? parsed.keywords : base.keywords,
-      rewrite: parsed.rewrite || base.rewrite,
-      variants: Array.isArray(parsed.variants) ? parsed.variants : base.variants,
-      on_screen: Array.isArray(parsed.on_screen) ? parsed.on_screen : base.on_screen,
-      reminder: parsed.reminder || base.reminder,
+      hook: typeof parsed.hook === 'string' && parsed.hook.trim() ? parsed.hook : base.hook,
+      structure: stringArray(parsed.structure, base.structure),
+      keywords: stringArray(parsed.keywords, base.keywords),
+      rewrite: typeof parsed.rewrite === 'string' && parsed.rewrite.trim() ? parsed.rewrite : base.rewrite,
+      variants: stringArray(parsed.variants, base.variants),
+      on_screen: stringArray(parsed.on_screen, base.on_screen),
+      reminder: typeof parsed.reminder === 'string' && parsed.reminder.trim() ? parsed.reminder : base.reminder,
     }
   } catch (err) {
     console.warn('AI 增强失败，降级为本地引擎：', err)

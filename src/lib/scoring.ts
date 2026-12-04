@@ -86,7 +86,7 @@ const RULES: Rule[] = [
       { re: /第[一二三四五六七八九十\d]+个|这件事|这一步|答案/, bonus: 14, evidence: '制造了"想知道答案"的钩子' },
       { re: /\？|\?/, bonus: 8, evidence: '用提问制造悬念' },
     ],
-    negatives: [{ re: /.$/, penalty: 0, evidence: '' }],
+    negatives: [],
     tip: '别把结论说尽，留一句"直到…我才明白"或"第 3 个最关键"。',
   },
   {

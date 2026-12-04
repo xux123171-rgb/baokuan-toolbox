@@ -37,7 +37,7 @@ npm run preview    # 本地预览构建产物
 
 ```bash
 npm run validate   # 校验结构化数据契约
-npm test           # 运行评分/拆解引擎的 14 项单元测试（零新增依赖）
+npm test           # 运行评分/拆解引擎的 21 项单元测试（零新增依赖）
 ```
 
 ## 为什么不做一个"静态清单"
@@ -87,4 +87,4 @@ React 18 + TypeScript + Vite 5。无 UI 框架、无后端、无数据库——�
 
 ## 许可证
 
-[MIT](LICENSE) · Copyright (c) 2026 Piter
+[MIT](LICENSE) · Copyright (c) 2026 xux123171-rgb
