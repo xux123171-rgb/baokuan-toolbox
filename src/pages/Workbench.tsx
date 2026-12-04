@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Report, Settings, ScoreResult, GeneratedBreakdown } from '../types'
 import { scoreText } from '../lib/scoring'
 import { aiAnalyze } from '../lib/analyzer'
@@ -7,6 +7,7 @@ import breakdownsData from '../data/breakdowns.json'
 import { saveReport, reportToMarkdown, downloadMarkdown } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 import BatchWorkbench from './BatchWorkbench'
+import CompareWorkbench from './CompareWorkbench'
 
 const tracks = tracksData as any[]
 const SAMPLES = [
@@ -20,17 +21,28 @@ const DIM_COLORS: Record<string, string> = {
   curiosity: '#a06bff', value: '#35c88a', cta: '#f5c451',
 }
 
-export default function Workbench({ settings, onSaved }: {
+export default function Workbench({ settings, onSaved, injectedText, onInjectedConsumed }: {
   settings: Settings
   onSaved: (r: Report[]) => void
+  injectedText?: string
+  onInjectedConsumed?: () => void
 }) {
   const [input, setInput] = useState('')
   const [track, setTrack] = useState(tracks[0]?.name || '口播干货')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{ score: ScoreResult; breakdown: GeneratedBreakdown } | null>(null)
   const [aiUsed, setAiUsed] = useState(false)
-  const [mode, setMode] = useState<'single' | 'batch'>('single')
+  const [mode, setMode] = useState<'single' | 'batch' | 'compare'>('single')
   const { toast, show } = useToast()
+
+  // 钩子工坊「送工作台评分」：接收文本并切回单条模式
+  useEffect(() => {
+    if (injectedText) {
+      setInput(injectedText)
+      setMode('single')
+      onInjectedConsumed?.()
+    }
+  }, [injectedText, onInjectedConsumed])
 
   async function run() {
     if (input.trim().length < 8) { show('请至少输入 8 个字'); return }
@@ -90,9 +102,11 @@ export default function Workbench({ settings, onSaved }: {
       <div className="mode-switch">
         <button className={mode === 'single' ? 'active' : ''} onClick={() => setMode('single')}>单条精拆{settings.useAI ? ' · AI' : ''}</button>
         <button className={mode === 'batch' ? 'active' : ''} onClick={() => setMode('batch')}>批量拆解 · 本地</button>
+        <button className={mode === 'compare' ? 'active' : ''} onClick={() => setMode('compare')}>A/B 对比 · 本地</button>
       </div>
 
-      {mode === 'batch' ? <BatchWorkbench settings={settings} onSaved={onSaved} /> : (
+      {mode === 'batch' ? <BatchWorkbench settings={settings} onSaved={onSaved} />
+        : mode === 'compare' ? <CompareWorkbench settings={settings} /> : (
       <>
       <div className="card">
         <div className="card-title"><span className="num">01</span> 输入你的文案</div>

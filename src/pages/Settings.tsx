@@ -1,19 +1,39 @@
-import type { Settings } from '../types'
-import { saveSettings } from '../lib/storage'
+import { useRef } from 'react'
+import type { Report, Settings } from '../types'
+import { saveSettings, downloadBackup, parseBackup, applyBackup } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS } from '../lib/scoring'
 import { API_PRESETS } from '../lib/presets'
 
-export default function SettingsPage({ settings, setSettings }: {
+export default function SettingsPage({ settings, setSettings, reports, setReports }: {
   settings: Settings
   setSettings: (s: Settings) => void
+  reports: Report[]
+  setReports: (r: Report[]) => void
 }) {
   const { toast, show } = useToast()
+  const fileRef = useRef<HTMLInputElement>(null)
 
   function update(patch: Partial<Settings>) {
     const next = { ...settings, ...patch }
     setSettings(next)
     saveSettings(next)
+  }
+
+  function onImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // 允许连续导入同一文件
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const data = parseBackup(String(reader.result))
+      if (!data) { show('导入失败：文件不是本工具的有效备份'); return }
+      const next = applyBackup(data, settings)
+      setReports(next.reports)
+      setSettings(next.settings)
+      show(`已恢复 ${next.reports.length} 条报告与配置（API Key 不随备份流转，仍用本机保存的 Key）`)
+    }
+    reader.readAsText(file)
   }
 
   return (
@@ -104,8 +124,26 @@ export default function SettingsPage({ settings, setSettings }: {
       <div className="card">
         <div className="card-title">数据与隐私</div>
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>
-          所有报告、设置均保存在本地浏览器，不联网、不上传。清除浏览器数据会一并删除。你可以随时在「拆解工作台」复制 Markdown 报告做备份。
+          所有报告、设置均保存在本地浏览器，不联网、不上传。清除浏览器数据会一并删除。
         </p>
+        <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 8 }}>
+          换电脑或换浏览器前，先把数据备份成 JSON 文件带走到新设备导入。
+          <b style={{ color: 'var(--text)' }}>API Key 不会写入备份</b>，导入后继续用本机已保存的 Key。
+        </p>
+        <div className="report-actions" style={{ marginTop: 14 }}>
+          <button
+            className="btn btn-ghost"
+            onClick={() => { downloadBackup(reports, settings); show('备份文件已开始下载') }}
+            disabled={reports.length === 0}
+          >
+            导出备份（{reports.length} 条报告 + 配置）
+          </button>
+          <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>导入备份</button>
+          <input
+            ref={fileRef} type="file" accept="application/json,.json" style={{ display: 'none' }}
+            onChange={onImportFile}
+          />
+        </div>
       </div>
       {toast && <div className="toast">{toast}</div>}
     </>

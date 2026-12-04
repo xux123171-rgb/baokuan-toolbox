@@ -2,6 +2,8 @@ import { useState } from 'react'
 import breakdownsData from '../data/breakdowns.json'
 import tracksData from '../data/tracks.json'
 import type { Breakdown } from '../types'
+import { loadFavorites, toggleFavorite } from '../lib/storage'
+import { useToast } from '../lib/useToast'
 
 const breakdowns = breakdownsData as Breakdown[]
 const tracks = tracksData as any[]
@@ -13,9 +15,21 @@ export default function Library() {
   const [query, setQuery] = useState('')
   const [detail, setDetail] = useState<Breakdown | null>(null)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [favs, setFavs] = useState<string[]>(() => loadFavorites())
+  const { toast, show } = useToast()
+
+  const favSet = new Set(favs)
+
+  function star(id: string) {
+    const next = toggleFavorite(id)
+    setFavs(next)
+    show(favSet.has(id) ? '已取消收藏' : '已加入收藏')
+  }
 
   const filtered = breakdowns.filter((b) => {
-    const matchTrack = filter === '全部' || b.track === filter
+    const matchTrack = filter === '全部' ? true
+      : filter === '★ 已收藏' ? favSet.has(b.id)
+      : b.track === filter
     const matchQuery = !query || (b.title + b.hook + b.dna?.keywords?.join('')).toLowerCase().includes(query.toLowerCase())
     return matchTrack && matchQuery
   })
@@ -31,6 +45,7 @@ export default function Library() {
         <input type="text" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="搜索标题、钩子、关键词…" />
         <div className="chips" style={{ marginTop: 14 }}>
           <button className={`chip ${filter === '全部' ? 'active' : ''}`} onClick={() => selectTrack('全部')}>全部</button>
+          <button className={`chip ${filter === '★ 已收藏' ? 'active' : ''}`} onClick={() => selectTrack('★ 已收藏')}>★ 已收藏 {favs.length > 0 ? `(${favs.length})` : ''}</button>
           {tracks.map((t) => <button key={t.id} className={`chip ${filter === t.name ? 'active' : ''}`} onClick={() => selectTrack(t.name)}>{t.name}</button>)}
         </div>
       </div>
@@ -58,6 +73,11 @@ export default function Library() {
         <div className="grid">
           {visible.map((b) => (
             <div className="case-card" key={b.id} onClick={() => setDetail(b)} style={{ cursor: 'pointer' }}>
+              <button
+                className={`fav-star ${favSet.has(b.id) ? 'on' : ''}`}
+                title={favSet.has(b.id) ? '取消收藏' : '收藏'}
+                onClick={(e) => { e.stopPropagation(); star(b.id) }}
+              >★</button>
               <span className="track-tag">{b.track}</span>
               <h3>{b.title}</h3>
               <p className="hook-line">{b.hook}</p>
@@ -80,6 +100,7 @@ export default function Library() {
         </div>
       )}
       {filtered.length === 0 && !detail && <div className="card empty"><div className="big">🔍</div><p>没有匹配的案例，换个关键词试试</p></div>}
+      {toast && <div className="toast">{toast}</div>}
     </>
   )
 }

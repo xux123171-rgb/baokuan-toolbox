@@ -3,7 +3,7 @@ import type { Report, Settings, ScoreResult, GeneratedBreakdown } from '../types
 import { scoreText } from '../lib/scoring'
 import { localAnalyze } from '../lib/analyzer'
 import tracksData from '../data/tracks.json'
-import { saveReport, reportToMarkdown } from '../lib/storage'
+import { saveReport, reportToMarkdown, downloadTextFile } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 
 const tracks = tracksData as any[]
@@ -93,15 +93,7 @@ export default function BatchWorkbench({ settings, onSaved }: {
 
   function downloadAll() {
     if (!items.length) return
-    const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `批量爆款拆解_${items.length}条_${new Date().toISOString().slice(0, 10)}.md`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    downloadTextFile(buildMarkdown(), `批量爆款拆解_${items.length}条_${new Date().toISOString().slice(0, 10)}.md`)
     show('已下载 .md 文件')
   }
 

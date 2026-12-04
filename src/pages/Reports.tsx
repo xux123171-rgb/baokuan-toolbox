@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Report } from '../types'
 import { reportToMarkdown, downloadMarkdown } from '../lib/storage'
+import { reportStats, sparklinePoints, gradeDistList, topTracks } from '../lib/stats'
 import { useToast } from '../lib/useToast'
 
 const GRADE_COLOR: Record<string, string> = { S: 'var(--gold)', A: 'var(--forest)', B: 'var(--blue)', C: 'var(--accent)', D: 'var(--muted)' }
@@ -12,6 +13,8 @@ export default function Reports({ reports, setReports, onGoWorkbench }: {
 }) {
   const { toast, show } = useToast()
   const [viewId, setViewId] = useState<string | null>(null)
+  const stats = reportStats(reports)
+  const points = sparklinePoints(stats.trend)
 
   function openReport(r: Report) {
     navigator.clipboard?.writeText(reportToMarkdown(r)).then(
@@ -34,6 +37,49 @@ export default function Reports({ reports, setReports, onGoWorkbench }: {
 
   return (
     <>
+      {reports.length > 0 && (
+        <div className="card">
+          <div className="card-title">统计概览 <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 12 }}>随保存/删除实时更新</span></div>
+          <div className="stat-grid">
+            <div className="stat-item"><span className="stat-num">{stats.count}</span><span className="stat-lbl">累计拆解</span></div>
+            <div className="stat-item"><span className="stat-num">{stats.avg}</span><span className="stat-lbl">平均分</span></div>
+            <div className="stat-item"><span className="stat-num">{stats.best}</span><span className="stat-lbl">最高分</span></div>
+            <div className="stat-item"><span className="stat-num">{stats.aiRatio}%</span><span className="stat-lbl">AI 增强占比</span></div>
+          </div>
+          <div className="stat-charts">
+            <div className="stat-chart">
+              <div className="stat-chart-title">总分趋势（旧 → 新）</div>
+              {points ? (
+                <svg viewBox="0 0 160 40" width="100%" height="44" preserveAspectRatio="none" role="img" aria-label="总分趋势折线图">
+                  <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                </svg>
+              ) : <p style={{ fontSize: 12, color: 'var(--muted)' }}>暂无数据</p>}
+            </div>
+            <div className="stat-chart">
+              <div className="stat-chart-title">评级分布</div>
+              {gradeDistList(stats.gradeDist).map((g) => (
+                <div className="grade-row" key={g.grade}>
+                  <span className="grade-letter" style={{ color: GRADE_COLOR[g.grade] }}>{g.grade}</span>
+                  <div className="grade-bar"><div style={{ width: `${g.pct}%`, background: GRADE_COLOR[g.grade], opacity: 0.8 }} /></div>
+                  <span className="grade-count">{g.count}</span>
+                </div>
+              ))}
+            </div>
+            {topTracks(stats.trackDist).length > 0 && (
+              <div className="stat-chart">
+                <div className="stat-chart-title">最常拆的赛道</div>
+                {topTracks(stats.trackDist).map((t) => (
+                  <div className="grade-row" key={t.track}>
+                    <span className="grade-letter" style={{ color: 'var(--ink)', fontSize: 11 }}>{t.track}</span>
+                    <div className="grade-bar"><div style={{ width: `${(t.count / stats.count) * 100}%`, background: 'var(--ink)', opacity: 0.7 }} /></div>
+                    <span className="grade-count">{t.count}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <div className="card">
         <div className="card-title">历史报告 <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 12 }}>保存在本机浏览器 · 最多 50 条</span></div>
         {reports.length === 0 ? (
