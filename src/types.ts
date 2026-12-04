@@ -99,6 +99,9 @@ export interface GeneratedBreakdown {
 /** 评分权重：6 个维度的相对权重（会归一化到总和 1） */
 export type ScoreWeights = Record<string, number>
 
+/** 主题偏好：跟随系统 / 强制亮色 / 强制暗色 */
+export type ThemePref = 'system' | 'light' | 'dark'
+
 /** 设置 */
 export interface Settings {
   aiBaseUrl: string
@@ -106,4 +109,5 @@ export interface Settings {
   aiModel: string
   useAI: boolean
   weights: ScoreWeights
+  theme: ThemePref
 }

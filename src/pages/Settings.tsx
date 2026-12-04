@@ -122,6 +122,21 @@ export default function SettingsPage({ settings, setSettings, reports, setReport
       </div>
 
       <div className="card">
+        <div className="card-title">外观</div>
+        <label>主题</label>
+        <div className="chips">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button key={t} className={`chip ${settings.theme === t ? 'active' : ''}`} onClick={() => update({ theme: t })}>
+              {t === 'system' ? '🖥 跟随系统' : t === 'light' ? '☀️ 亮色' : '🌙 暗色'}
+            </button>
+          ))}
+        </div>
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
+          「跟随系统」会在系统切换深浅色时自动跟随。暗色主题为暖夜纸配色，正文对比度实测 ≥4.5:1。
+        </p>
+      </div>
+
+      <div className="card">
         <div className="card-title">数据与隐私</div>
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>
           所有报告、设置均保存在本地浏览器，不联网、不上传。清除浏览器数据会一并删除。

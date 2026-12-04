@@ -6,6 +6,7 @@ import tracksData from '../data/tracks.json'
 import breakdownsData from '../data/breakdowns.json'
 import { saveReport, reportToMarkdown, downloadMarkdown } from '../lib/storage'
 import { useToast } from '../lib/useToast'
+import { cardColors, renderShareCard, downloadCard } from '../lib/sharecard'
 import BatchWorkbench from './BatchWorkbench'
 import CompareWorkbench from './CompareWorkbench'
 
@@ -95,6 +96,17 @@ export default function Workbench({ settings, onSaved, injectedText, onInjectedC
   async function copyText(text: string, what: string) {
     try { await navigator.clipboard.writeText(text); show(`已复制${what}`) }
     catch { show('复制失败，请手动选择') }
+  }
+
+  /** 用 Canvas 把评分结果画成分享卡 PNG 并下载（跟随当前主题配色） */
+  async function exportShareCard() {
+    if (!result) return
+    try {
+      const isDark = document.documentElement.dataset.theme === 'dark'
+      const blob = await renderShareCard(result.score, input.trim(), track, cardColors(isDark))
+      downloadCard(blob, `爆款指数_${result.score.total}分_${new Date().toISOString().slice(0, 10)}.png`)
+      show('分享卡已生成并下载')
+    } catch { show('分享卡生成失败') }
   }
 
   return (
@@ -195,6 +207,7 @@ export default function Workbench({ settings, onSaved, injectedText, onInjectedC
               <button className="btn btn-primary" onClick={save}>保存报告</button>
               <button className="btn btn-ghost" onClick={copyAll}>复制完整报告</button>
               <button className="btn btn-ghost" onClick={() => result && downloadMarkdown(currentReport())}>下载 .md</button>
+              <button className="btn btn-ghost" onClick={exportShareCard}>生成分享卡 PNG</button>
             </div>
           </div>
         </>

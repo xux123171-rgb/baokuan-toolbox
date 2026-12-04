@@ -3,8 +3,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 > 把爆款拆成可执行的规则 —— 一个本地优先、可解释的中文爆款内容拆解工具。
+
+**[English](README.en.md)** | 在线演示：**https://xux123171-rgb.github.io/baokuan-toolbox/**
 
 贴一段文案，立刻得到**钩子诊断 + 6 维可解释评分 + 结构拆解 + 改编脚本 + A/B 变体**。纯前端、无需后端、无需注册，数据只存在你自己的浏览器里。
 
@@ -25,7 +28,7 @@
 | 🗂 我的报告 | 本地保存历史报告（最多 50 条），可展开回看全文、复制 Markdown、下载 `.md`；顶部**统计仪表盘**：累计拆解 / 平均分 / 最高分 / AI 占比 / 总分趋势折线 / 评级分布 / 最常拆赛道 |
 | ⚙️ 设置 | 可调 6 维评分权重（自动归一化）、免费 API 一键预设（智谱 GLM 等）、可选接入 OpenAI 兼容 API；**一键备份/恢复**：报告 + 配置导出为 JSON 文件、换设备导入（API Key 永不写入备份文件） |
 
-**顺手的小功能**：输入框 `Ctrl/⌘ + Enter` 快速拆解；报告各段（钩子/结构/脚本/变体）独立复制；单条、批量、对比结论都能复制或下载 `.md`；**PWA 支持**——可安装到桌面/手机主屏，Service Worker 离线缓存，断网也能用本地引擎。界面采用编辑杂志风格，暖纸配色、衬线标题、等宽数字，正文对比度达 WCAG AA，支持减少动效偏好与移动端。
+**顺手的小功能**：输入框 `Ctrl/⌘ + Enter` 快速拆解；报告各段（钩子/结构/脚本/变体）独立复制；单条、批量、对比结论都能复制或下载 `.md`，批量结果可**导出 CSV**（Excel 友好）；**生成分享卡 PNG**——把评分结果画成一张图，直接发群里；**暗色模式**——顶栏一键切换（跟随系统 / 亮色 / 暗色），暗色对比度实测 ≥4.5:1；**PWA 支持**——可安装到桌面/手机主屏，Service Worker 离线缓存，断网也能用本地引擎。界面采用编辑杂志风格，暖纸配色、衬线标题、等宽数字，正文对比度达 WCAG AA，支持减少动效偏好与移动端。
 
 **运行模式**：
 - **本地引擎（默认）**：零配置、离线可用，评分与拆解完全在本机完成，隐私友好。
@@ -51,7 +54,7 @@ npm run preview    # 本地预览构建产物
 
 ```bash
 npm run validate   # 校验结构化数据契约
-npm test           # 运行 40 项单元测试（评分/拆解/钩子生成/对比/统计/备份，零新增依赖）
+npm test           # 运行 44 项单元测试（评分/拆解/钩子生成/对比/统计/备份/主题/CSV，零新增依赖）
 ```
 
 ## 为什么不做一个"静态清单"
@@ -77,6 +80,9 @@ src/
 │   ├── hookforge.ts      # 钩子生成引擎（模板槽位词典）
 │   ├── compare.ts        # A/B 对比引擎
 │   ├── stats.ts          # 报告统计 + SVG 迷你趋势图
+│   ├── sharecard.ts      # 评分分享卡 Canvas 绘制
+│   ├── csv.ts            # 批量结果 CSV 导出
+│   ├── theme.ts          # 主题解析（跟随系统/亮/暗）
 │   ├── storage.ts        # 本地持久化 + Markdown 导出 + 备份/收藏
 │   └── useToast.ts
 ├── pages/                # 5 个页面（工作台 / 钩子工坊 / 案例库 / 报告 / 设置）
@@ -102,6 +108,13 @@ React 18 + TypeScript + Vite 5。无 UI 框架、无后端、无数据库——�
 ## 参与贡献
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。欢迎扩充钩子公式、补充拆解案例、改进评分规则。
+
+**Roadmap（欢迎认领）**：
+- [ ] 更多赛道与拆解案例（当前 12 赛道 / 48 案例，目标 20 赛道 / 100 案例）
+- [ ] 更多钩子公式与方言/垂类变体
+- [ ] 报告数据可视化增强（雷达图、历史对比）
+- [ ] 英文界面（i18n）
+- [ ] 更多免费 AI 供应商预设
 
 仓库附带现成的 GitHub Actions CI 配置（[docs/ci-workflow.yml](docs/ci-workflow.yml)）：push/PR 时自动跑数据校验、单元测试与生产构建。启用方式是把该文件复制到 `.github/workflows/ci.yml`（用带 `workflow` 权限的令牌推送，或在 GitHub 网页端新建文件粘贴），主分支即可持续验证。
 

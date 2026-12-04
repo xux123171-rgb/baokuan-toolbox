@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Workbench from './pages/Workbench'
 import HookForge from './pages/HookForge'
 import Library from './pages/Library'
 import Reports from './pages/Reports'
 import SettingsPage from './pages/Settings'
 import type { Report, Settings } from './types'
-import { loadReports, loadSettings } from './lib/storage'
+import { loadReports, loadSettings, saveSettings } from './lib/storage'
+import { resolveTheme, nextThemePref, themeLabel } from './lib/theme'
 
 type Tab = 'workbench' | 'forge' | 'library' | 'reports' | 'settings'
 
@@ -30,6 +31,26 @@ export default function App() {
   const [reports, setReports] = useState<Report[]>(() => loadReports())
   const [settings, setSettings] = useState<Settings>(() => loadSettings())
   const [forgeSeed, setForgeSeed] = useState('')
+
+  // 主题：偏好持久化在 settings，实际主题 = 偏好 + 系统暗色；跟随系统时监听变化
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const fn = (e: MediaQueryListEvent) => setSystemDark(e.matches)
+    mq.addEventListener('change', fn)
+    return () => mq.removeEventListener('change', fn)
+  }, [])
+  const resolvedTheme = resolveTheme(settings.theme, systemDark)
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolvedTheme
+  }, [resolvedTheme])
+
+  /** 顶栏主题按钮：循环切换并持久化 */
+  function cycleTheme() {
+    const next = { ...settings, theme: nextThemePref(settings.theme) }
+    setSettings(next)
+    saveSettings(next)
+  }
 
   /** 钩子工坊 → 工作台：送评并切换页面 */
   function sendToWorkbench(text: string) {
@@ -65,7 +86,12 @@ export default function App() {
             <div className="crumb">{NAV.find((n) => n.key === tab)?.crumb}</div>
             <h2>{TITLES[tab]}</h2>
           </div>
-          <span className={`badge ${settings.useAI ? 'online' : ''}`}><span className="dot" />{settings.useAI ? 'AI 增强已启用' : '本地引擎运行中'}</span>
+          <div className="topbar-right">
+            <button className="theme-btn" onClick={cycleTheme} title="点击切换主题（跟随系统 → 亮色 → 暗色）">
+              {settings.theme === 'dark' ? '🌙' : settings.theme === 'light' ? '☀️' : '🖥'} {themeLabel(settings.theme)}
+            </button>
+            <span className={`badge ${settings.useAI ? 'online' : ''}`}><span className="dot" />{settings.useAI ? 'AI 增强已启用' : '本地引擎运行中'}</span>
+          </div>
         </div>
         <div className="content">
           {tab === 'workbench' && (

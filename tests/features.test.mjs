@@ -233,3 +233,55 @@ test('收藏：切换与持久化', () => {
   assert.deepEqual(favs, [])
   assert.deepEqual(storage.loadFavorites(), [])
 })
+
+// ===== 主题解析（theme.ts） =====
+buildSync({
+  entryPoints: [path.join(root, 'src', 'lib', 'theme.ts')],
+  outfile: path.join(tmpDir, 'theme.cjs'),
+  bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent',
+})
+const theme = require(path.join(tmpDir, 'theme.cjs'))
+
+test('主题：跟随系统时按系统暗色偏好决定', () => {
+  assert.equal(theme.resolveTheme('system', true), 'dark')
+  assert.equal(theme.resolveTheme('system', false), 'light')
+  assert.equal(theme.resolveTheme('dark', false), 'dark')
+  assert.equal(theme.resolveTheme('light', true), 'light')
+})
+
+test('主题：切换循环 system → light → dark → system', () => {
+  assert.equal(theme.nextThemePref('system'), 'light')
+  assert.equal(theme.nextThemePref('light'), 'dark')
+  assert.equal(theme.nextThemePref('dark'), 'system')
+})
+
+// ===== CSV 导出（csv.ts） =====
+buildSync({
+  entryPoints: [path.join(root, 'src', 'lib', 'csv.ts')],
+  outfile: path.join(tmpDir, 'csv.cjs'),
+  bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent',
+})
+const csv = require(path.join(tmpDir, 'csv.cjs'))
+
+test('CSV：单元格转义覆盖逗号/引号/换行', () => {
+  assert.equal(csv.csvCell('普通'), '普通')
+  assert.equal(csv.csvCell('有,逗号'), '"有,逗号"')
+  assert.equal(csv.csvCell('有"引号'), '"有""引号"')
+  assert.equal(csv.csvCell('有\n换行'), '"有\n换行"')
+  assert.equal(csv.csvCell(88), '88')
+})
+
+test('CSV：批量导出含表头、逐行对齐、BOM 存在', () => {
+  const rows = [
+    { index: 1, text: '第一条,文案', total: 82, grade: 'A', dims: [{ label: '具体性', score: 80 }, { label: '反差感', score: 90 }] },
+    { index: 2, text: '第二条文案', total: 65, grade: 'B', dims: [{ label: '具体性', score: 60 }, { label: '反差感', score: 70 }] },
+  ]
+  const out = csv.batchToCsv(rows)
+  const lines = out.split('\r\n')
+  assert.equal(lines.length, 3)
+  assert.ok(lines[0].startsWith('序号,总分,评级,文案'))
+  assert.ok(lines[0].includes('具体性分'))
+  assert.ok(lines[1].includes('"第一条,文案"'))
+  const bom = csv.batchToCsvWithBom(rows)
+  assert.ok(bom.startsWith('\uFEFF'), 'BOM 头必须存在（Excel 中文兼容）')
+})

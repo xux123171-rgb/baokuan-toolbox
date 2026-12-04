@@ -1,5 +1,5 @@
 // 本地持久化：报告与设置。用 localStorage，无后端依赖，隐私友好。
-import type { Report, Settings } from '../types'
+import type { Report, Settings, ThemePref } from '../types'
 import { DEFAULT_WEIGHTS } from './scoring'
 
 const REPORT_KEY = 'baokuan_reports_v1'
@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS: Settings = {
   aiModel: 'gpt-4o-mini',
   useAI: false,
   weights: { ...DEFAULT_WEIGHTS },
+  theme: 'system',
 }
 
 export function loadReports(): Report[] {
@@ -48,6 +49,7 @@ export function loadSettings(): Settings {
       ...parsed,
       // 权重逐个维度合并，兼容旧版本/缺字段的设置
       weights: { ...DEFAULT_WEIGHTS, ...(parsed.weights || {}) },
+      theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : 'system',
     }
   } catch { return DEFAULT_SETTINGS }
 }
@@ -129,11 +131,13 @@ export function parseBackup(text: string): BackupData | null {
       !!(r as Report).breakdown && typeof (r as Report).breakdown.hook === 'string',
     )
     const s = d.settings && typeof d.settings === 'object' ? d.settings : {}
+    const theme: ThemePref = s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system'
     const settings: Omit<Settings, 'aiApiKey'> = {
       aiBaseUrl: typeof s.aiBaseUrl === 'string' ? s.aiBaseUrl : 'https://api.openai.com/v1',
       aiModel: typeof s.aiModel === 'string' ? s.aiModel : 'gpt-4o-mini',
       useAI: s.useAI === true,
       weights: s.weights && typeof s.weights === 'object' ? s.weights : {},
+      theme,
     }
     return { app: 'baokuan-toolbox', version: 1, exportedAt: d.exportedAt || 0, reports, settings }
   } catch { return null }
@@ -151,9 +155,9 @@ export function applyBackup(data: BackupData, currentSettings: Settings): { repo
   return { reports: data.reports, settings }
 }
 
-/** 下载任意文本为 .md 文件（供批量导出等复用） */
-export function downloadTextFile(content: string, filename: string): void {
-  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' })
+/** 下载任意文本为文件（供批量 .md / .csv 导出等复用） */
+export function downloadTextFile(content: string, filename: string, mime = 'text/markdown;charset=utf-8'): void {
+  const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

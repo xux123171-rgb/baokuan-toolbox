@@ -4,6 +4,7 @@ import { scoreText } from '../lib/scoring'
 import { localAnalyze } from '../lib/analyzer'
 import tracksData from '../data/tracks.json'
 import { saveReport, reportToMarkdown, downloadTextFile } from '../lib/storage'
+import { batchToCsvWithBom, type CsvRow } from '../lib/csv'
 import { useToast } from '../lib/useToast'
 
 const tracks = tracksData as any[]
@@ -97,6 +98,20 @@ export default function BatchWorkbench({ settings, onSaved }: {
     show('已下载 .md 文件')
   }
 
+  /** 导出 CSV（带 UTF-8 BOM，Excel 打开中文不乱码），方便做数据透视或二次分析 */
+  function downloadCsv() {
+    if (!items.length) return
+    const rows: CsvRow[] = items.map((it, i) => ({
+      index: i + 1,
+      text: it.text,
+      total: it.score.total,
+      grade: it.score.grade,
+      dims: it.score.dimensions.map((d) => ({ label: d.label, score: d.score })),
+    }))
+    downloadTextFile(batchToCsvWithBom(rows), `批量爆款拆解_${items.length}条_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8')
+    show('已下载 .csv 文件')
+  }
+
   const scores = items.map((it) => it.score.total)
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0
   const best = scores.length ? Math.max(...scores) : 0
@@ -145,6 +160,7 @@ export default function BatchWorkbench({ settings, onSaved }: {
               <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
                 <button className="btn btn-ghost btn-sm" onClick={exportAll}>复制全部</button>
                 <button className="btn btn-ghost btn-sm" onClick={downloadAll}>下载 .md</button>
+                <button className="btn btn-ghost btn-sm" onClick={downloadCsv}>导出 CSV</button>
                 <button className="btn btn-primary btn-sm" onClick={saveAll}>全部保存</button>
               </span>
             </div>
