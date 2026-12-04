@@ -1,5 +1,9 @@
 # 爆款工作台
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
+
 > 把爆款拆成可执行的规则 —— 一个本地优先、可解释的中文爆款内容拆解工具。
 
 贴一段文案，立刻得到**钩子诊断 + 6 维可解释评分 + 结构拆解 + 改编脚本 + A/B 变体**。纯前端、无需后端、无需注册，数据只存在你自己的浏览器里。
@@ -84,6 +88,8 @@ React 18 + TypeScript + Vite 5。无 UI 框架、无后端、无数据库——�
 ## 参与贡献
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。欢迎扩充钩子公式、补充拆解案例、改进评分规则。
+
+仓库附带现成的 GitHub Actions CI 配置（[docs/ci-workflow.yml](docs/ci-workflow.yml)）：push/PR 时自动跑数据校验、22 项单元测试与生产构建。启用方式是把该文件复制到 `.github/workflows/ci.yml`（用带 `workflow` 权限的令牌推送，或在 GitHub 网页端新建文件粘贴），主分支即可持续验证。
 
 ## 许可证
 

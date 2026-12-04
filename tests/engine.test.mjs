@@ -231,6 +231,26 @@ test('AI 通道：```json 代码块包裹也能解析', async () => {
   }
 })
 
+test('AI 通道：尾随逗号（数组/对象）能被容错解析，不降级', async () => {
+  const originalFetch = globalThis.fetch
+  // 真实模型常见瑕疵：数组/对象最后一项后带逗号，且字符串正文本身含逗号
+  const raw = `好的：\n{"hook":"开头用反差,制造冲突，","structure":["0-3s","3-20s","20-30s",],"keywords":["选题","涨粉",],"rewrite":"脚本","variants":["A","B","C",],"on_screen":["字幕"],"reminder":"提醒"}`
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: raw } }] }),
+  })
+  try {
+    const text = '别再乱买东西了，真相是刚需。评论区聊聊。'
+    const score = scoreText(text)
+    const bd = await aiAnalyze(text, score, '测评开箱', AI_SETTINGS)
+    assert.equal(bd.hook, '开头用反差,制造冲突，', '字符串内的逗号应保留')
+    assert.deepEqual(bd.variants, ['A', 'B', 'C'], '尾随逗号应被清理')
+    assert.ok(!bd.reminder.includes('AI 不可用'), '不应降级')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('AI 通道：返回脏数组元素时按字段回退本地值', async () => {
   const originalFetch = globalThis.fetch
   const dirty = {

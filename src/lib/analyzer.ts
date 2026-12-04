@@ -92,7 +92,32 @@ export function localAnalyze(input: string, score: ScoreResult, track: string): 
   }
 }
 
-/** 宽松解析模型返回的 JSON：兼容 ```json 代码块、前后解释文字、单引号等常见情况 */
+/** 去掉对象/数组末尾的尾随逗号（"a",] → "a"]），跳过字符串字面量内部，避免误伤正文里的逗号 */
+function stripTrailingCommas(s: string): string {
+  let out = ''
+  let inString = false
+  let escaped = false
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]
+    if (inString) {
+      out += ch
+      if (escaped) escaped = false
+      else if (ch === '\\') escaped = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') { inString = true; out += ch; continue }
+    if (ch === ',') {
+      let j = i + 1
+      while (j < s.length && /\s/.test(s[j])) j++
+      if (s[j] === '}' || s[j] === ']') continue // 丢弃该逗号
+    }
+    out += ch
+  }
+  return out
+}
+
+/** 宽松解析模型返回的 JSON：兼容 ```json 代码块、前后解释文字、尾随逗号等常见瑕疵 */
 function parseJsonLoose(content: string): any {
   let s = content.trim()
   // 去掉 ```json ... ``` 代码块
@@ -102,7 +127,8 @@ function parseJsonLoose(content: string): any {
   const start = s.indexOf('{')
   const end = s.lastIndexOf('}')
   if (start >= 0 && end > start) s = s.slice(start, end + 1)
-  return JSON.parse(s)
+  // 模型常在数组/对象最后一项后留尾随逗号，标准 JSON.parse 会报错
+  return JSON.parse(stripTrailingCommas(s))
 }
 
 /** 只保留非空字符串项，避免模型返回脏数据（数字/对象/null）污染 UI；全无效则回退 */
