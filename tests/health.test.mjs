@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')
-const tmpDir = path.join(root, '.test-build')
+const tmpDir = path.join(root, '.test-build', 'health')
 fs.mkdirSync(tmpDir, { recursive: true })
 
 const require = createRequire(import.meta.url)

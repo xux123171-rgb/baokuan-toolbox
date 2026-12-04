@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')
-const tmpDir = path.join(root, '.test-build')
+const tmpDir = path.join(root, '.test-build', 'engine')
 
 // 把两个引擎模块打包成 CJS（含 JSON 数据）
 fs.mkdirSync(tmpDir, { recursive: true })
