@@ -92,6 +92,19 @@ export function localAnalyze(input: string, score: ScoreResult, track: string): 
   }
 }
 
+/** 宽松解析模型返回的 JSON：兼容 ```json 代码块、前后解释文字、单引号等常见情况 */
+function parseJsonLoose(content: string): any {
+  let s = content.trim()
+  // 去掉 ```json ... ``` 代码块
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  if (fence) s = fence[1].trim()
+  // 截取第一个 { 到最后一个 } 之间的内容（忽略前后解释文字）
+  const start = s.indexOf('{')
+  const end = s.lastIndexOf('}')
+  if (start >= 0 && end > start) s = s.slice(start, end + 1)
+  return JSON.parse(s)
+}
+
 /** AI 增强拆解（可选，走 OpenAI 兼容端点） */
 export async function aiAnalyze(
   input: string,
@@ -120,24 +133,40 @@ hook(字符串), structure(字符串数组3项), keywords(字符串数组), rewr
 命中公式：${score.matched_hooks.map(h => h.name).join('、') || '无'}`
 
   try {
-    const resp = await fetch(`${settings.aiBaseUrl.replace(/\/$/, '')}/chat/completions`, {
+  // 请求体：智谱推理模型（4.7 / 4.5 / z1）需关闭思考，否则 token 全花在推理上、正文为空
+  const model = settings.aiModel.toLowerCase()
+  const isReasoning = /4\.7|4\.5|z1|thinking|reasoner|r1|deepseek-r1|o[13]/.test(model)
+  const payload: Record<string, any> = {
+    model: settings.aiModel,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.7,
+    max_tokens: 1500,
+  }
+  if (isReasoning) payload.thinking = { type: 'disabled' }
+
+  const url = `${settings.aiBaseUrl.replace(/\/$/, '')}/chat/completions`
+  let content = ''
+  // 免费模型偶发 429 限流，自动重试（最多 3 次）
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const resp = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${settings.aiApiKey}`,
       },
-      body: JSON.stringify({
-        model: settings.aiModel,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        response_format: { type: 'json_object' },
-      }),
+      body: JSON.stringify(payload),
     })
+    if (resp.status === 429 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)))
+      continue
+    }
     if (!resp.ok) throw new Error(`AI HTTP ${resp.status}`)
     const data = await resp.json()
-    const content = data.choices?.[0]?.message?.content
-    if (!content) throw new Error('AI 返回为空')
-    const parsed = JSON.parse(content)
+    content = data.choices?.[0]?.message?.content || ''
+    if (content) break
+  }
+  if (!content) throw new Error('AI 返回为空')
+  const parsed = parseJsonLoose(typeof content === 'string' ? content : JSON.stringify(content))
     return {
       hook: parsed.hook || base.hook,
       structure: Array.isArray(parsed.structure) ? parsed.structure : base.structure,

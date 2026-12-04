@@ -28,7 +28,15 @@ for (const name of ['scoring', 'analyzer']) {
 
 const require = createRequire(import.meta.url)
 const { scoreText, matchHooks } = require(path.join(tmpDir, 'scoring.cjs'))
-const { localAnalyze } = require(path.join(tmpDir, 'analyzer.cjs'))
+const { localAnalyze, aiAnalyze } = require(path.join(tmpDir, 'analyzer.cjs'))
+const { API_PRESETS } = (() => {
+  buildSync({
+    entryPoints: [path.join(root, 'src', 'lib', 'presets.ts')],
+    outfile: path.join(tmpDir, 'presets.cjs'),
+    bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent',
+  })
+  return require(path.join(tmpDir, 'presets.cjs'))
+})()
 
 // ---------- 评分引擎 ----------
 test('评分：好文案得分显著高于平淡文案', () => {
@@ -136,6 +144,101 @@ test('数据：拆解案例带 Viral DNA', () => {
   for (const b of d) {
     assert.ok(b.dna && b.dna.hook_point && Array.isArray(b.dna.beats) && Array.isArray(b.dna.keywords), `案例 ${b.id} 缺少 DNA`)
     assert.ok(typeof b.score === 'number')
+  }
+})
+
+// ---------- AI 通道（mock fetch，无需真实 key）----------
+const AI_SETTINGS = {
+  aiBaseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+  aiApiKey: 'test-key',
+  aiModel: 'glm-4.7-flash',
+  useAI: true,
+  weights: {},
+}
+const AI_JSON = {
+  hook: 'AI 版钩子诊断',
+  structure: ['0-3s', '3-20s', '20-30s'],
+  keywords: ['选题', '涨粉'],
+  rewrite: 'AI 版改编脚本',
+  variants: ['A', 'B', 'C'],
+  on_screen: ['字幕1'],
+  reminder: 'AI 版提醒',
+}
+
+test('预设：智谱配置正确（国内直连 + 免费模型）', () => {
+  const zhipu = API_PRESETS.find((p) => p.id === 'zhipu')
+  assert.ok(zhipu, '应有智谱预设')
+  assert.equal(zhipu.baseUrl, 'https://open.bigmodel.cn/api/paas/v4')
+  // 默认推荐非推理模型，输出干净 JSON，最适合结构化拆解
+  assert.equal(zhipu.model, 'glm-4-flash-250414')
+  assert.ok(zhipu.signupUrl.startsWith('https://'))
+  // 4.7 推理模型作为备选仍应保留
+  assert.ok(API_PRESETS.some((p) => p.model === 'glm-4.7-flash'), '应保留 4.7 备选')
+  for (const p of API_PRESETS) {
+    assert.ok(p.baseUrl.startsWith('https://') && p.model && p.name && p.signupUrl, `预设 ${p.id} 字段不全`)
+  }
+})
+
+test('AI 通道：纯 JSON 返回被正确解析', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: JSON.stringify(AI_JSON) } }] }),
+  })
+  try {
+    const score = scoreText('别再乱买东西了，真相是刚需。评论区聊聊。')
+    const bd = await aiAnalyze('别再乱买东西了，真相是刚需。评论区聊聊。', score, '测评开箱', AI_SETTINGS)
+    assert.equal(bd.hook, 'AI 版钩子诊断')
+    assert.equal(bd.rewrite, 'AI 版改编脚本')
+    assert.deepEqual(bd.variants, ['A', 'B', 'C'])
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('AI 通道：```json 代码块包裹也能解析', async () => {
+  const originalFetch = globalThis.fetch
+  const wrapped = '好的，这是拆解结果：\n```json\n' + JSON.stringify(AI_JSON) + '\n```\n希望有帮助。'
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ choices: [{ message: { content: wrapped } }] }),
+  })
+  try {
+    const score = scoreText('别再乱买东西了，真相是刚需。评论区聊聊。')
+    const bd = await aiAnalyze('别再乱买东西了，真相是刚需。评论区聊聊。', score, '测评开箱', AI_SETTINGS)
+    assert.equal(bd.hook, 'AI 版钩子诊断')
+    assert.ok(!bd.reminder.includes('AI 不可用'), '不应降级')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('AI 通道：请求失败自动降级为本地引擎', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: false, status: 500 })
+  try {
+    const text = '别再乱买东西了，真相是刚需。评论区聊聊。'
+    const score = scoreText(text)
+    const bd = await aiAnalyze(text, score, '测评开箱', AI_SETTINGS)
+    assert.ok(bd.reminder.includes('AI 不可用'), '应标记为降级')
+    assert.ok(bd.hook, '降级仍应有本地钩子诊断')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('AI 通道：未启用 AI 时直接走本地引擎', async () => {
+  const originalFetch = globalThis.fetch
+  let called = false
+  globalThis.fetch = async () => { called = true; throw new Error('不应调用') }
+  try {
+    const text = '别再乱买东西了，真相是刚需。评论区聊聊。'
+    const score = scoreText(text)
+    const bd = await aiAnalyze(text, score, '测评开箱', { ...AI_SETTINGS, useAI: false })
+    assert.equal(called, false)
+    assert.ok(!bd.reminder.includes('AI 不可用'))
+  } finally {
+    globalThis.fetch = originalFetch
   }
 })
 

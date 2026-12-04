@@ -2,6 +2,7 @@ import type { Settings } from '../types'
 import { saveSettings } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 import { DEFAULT_WEIGHTS, DIMENSION_LABELS } from '../lib/scoring'
+import { API_PRESETS } from '../lib/presets'
 
 export default function SettingsPage({ settings, setSettings }: {
   settings: Settings
@@ -59,7 +60,28 @@ export default function SettingsPage({ settings, setSettings }: {
 
       <div className="card">
         <div className="card-title">AI 接口配置</div>
-        <div style={{ display: 'grid', gap: 14 }}>
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 12 }}>
+          选择一家免费/低成本服务，一键填好地址和模型名，只需粘贴自己申请的 Key。推荐智谱 GLM——永久免费、国内直连。
+        </p>
+        <div className="preset-grid">
+          {API_PRESETS.map((p) => (
+            <div className={`preset-card ${settings.aiBaseUrl === p.baseUrl && settings.aiModel === p.model ? 'active' : ''}`} key={p.id}>
+              <div className="preset-head">
+                <span className="preset-name">{p.name}</span>
+                <span className="preset-badge">{p.badge}</span>
+              </div>
+              <div className="preset-note">{p.note}</div>
+              <div className="preset-actions">
+                <button className="btn btn-ghost btn-sm" onClick={() => {
+                  update({ aiBaseUrl: p.baseUrl, aiModel: p.model, useAI: true })
+                  show(`已填入 ${p.name}，粘贴 Key 即可使用`)
+                }}>使用此配置</button>
+                <a href={p.signupUrl} target="_blank" rel="noopener noreferrer" className="preset-link">申请 Key ↗</a>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
           <div>
             <label>API Base URL</label>
             <input type="text" value={settings.aiBaseUrl} onChange={(e) => update({ aiBaseUrl: e.target.value })} placeholder="https://api.openai.com/v1" />
