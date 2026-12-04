@@ -1,1 +1,110 @@
-[{"cost":"300-1000元","desc":"30天打卡、前后对比、宿舍改造，完播和收藏都高","difficulty":"中","face":"露脸","heat":92,"id":"image","life":"正火","monetize":"带货护肤/运动装备 + 团购 + 广告","name":"男生形象改造 / 自律健身","platforms":["抖音","小红书","B站"],"time":"每天1小时"},{"cost":"0-500元","desc":"AI工具实测、副业拆解、效率教程，不露脸也能拍","difficulty":"低","face":"可露可不露","heat":95,"id":"ai-money","life":"正火","monetize":"课程/社群/工具分佣 + 广告","name":"AI工具 + 副业搞钱","platforms":["抖音","B站","小红书"],"time":"每天1-2小时"},{"cost":"500-1000元","desc":"100元吃遍夜市、小城青年的一天，俯拍+微距是关键","difficulty":"低","face":"可露可不露","heat":88,"id":"food","life":"正火","monetize":"团购分佣 + 探店商单","name":"美食探店 / 城市生活","platforms":["抖音","小红书","视频号"],"time":"每天1小时"},{"cost":"0元","desc":"宿舍游戏胜负欲、抽象剪辑，靠梗和剪辑节奏","difficulty":"中","face":"不露脸","heat":85,"id":"game","life":"正火","monetize":"游戏推广 + 直播 + 广告","name":"游戏整活 / 抽象","platforms":["抖音","B站"],"time":"每天2小时"},{"cost":"300元","desc":"韩舞、宅舞、手势舞、变装舞，副歌记忆点前置","difficulty":"中高","face":"露脸","heat":90,"id":"dance","life":"正火","monetize":"商单 + 直播 + 带货服装","name":"舞蹈 / 变装","platforms":["抖音","B站"],"time":"每天1-2小时"},{"cost":"500-2000元","desc":"500元数码避坑、开箱实测，结构要清晰","difficulty":"中","face":"可露可不露","heat":80,"id":"digital","life":"刚起","monetize":"带货分佣 + 品牌商单","name":"数码测评","platforms":["B站","抖音"],"time":"每天1小时"},{"cost":"1000元","desc":"钓鱼赶海、摩托骑行、修车做饭木工，真实感最重要","difficulty":"中","face":"可露可不露","heat":82,"id":"outdoor","life":"刚起","monetize":"带货工具 + 团购 + 广告","name":"户外硬核技能","platforms":["抖音","B站","快手"],"time":"周末集中拍"},{"cost":"0元","desc":"职场吐槽、校园生活、情感共鸣，靠文案和共鸣","difficulty":"低","face":"露脸","heat":86,"id":"emotion","life":"正火","monetize":"广告 + 社群 + 咨询","name":"情感职场校园共鸣","platforms":["抖音","小红书"],"time":"每天30分钟"},{"cost":"0元","desc":"图文+短视频结合，重收藏和搜索","difficulty":"低","face":"不露脸","heat":78,"id":"xiaohongshu","life":"正火","monetize":"种草商单 + 带货","name":"小红书图文","platforms":["小红书"],"time":"每天30分钟"},{"cost":"0元","desc":"深度长文、拆解文章，适合做搜索沉淀","difficulty":"中","face":"不露脸","heat":70,"id":"gzh","life":"稳定","monetize":"流量主 + 付费阅读 + 广告","name":"公众号图文","platforms":["公众号"],"time":"每周2篇"},{"cost":"0元","desc":"把直播高光切成短视频，靠剪辑和标题","difficulty":"中","face":"可露可不露","heat":75,"id":"live-clip","life":"已卷","monetize":"分佣 + 带货","name":"直播带货切片","platforms":["抖音","视频号"],"time":"每天1小时"},{"cost":"0元","desc":"注意版权，只做解说和点评，不要搬运原片","difficulty":"中","face":"不露脸","heat":72,"id":"film","life":"已卷","monetize":"广告 + 会员","name":"影视解说","platforms":["抖音","B站"],"time":"每天2小时"}]
+[
+  {
+    "id": "kouchuan",
+    "name": "口播干货",
+    "fit": "露脸/不露脸都可",
+    "level": "新手友好",
+    "monetize": "课程/咨询/广告",
+    "case_count": 3,
+    "hook_count": 2
+  },
+  {
+    "id": "bianzhuang",
+    "name": "变装卡点",
+    "fit": "露脸",
+    "level": "中等",
+    "monetize": "带货/品牌合作",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "juqing",
+    "name": "剧情反转",
+    "fit": "露脸",
+    "level": "中等",
+    "monetize": "广告/剧本定制",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "ceping",
+    "name": "测评开箱",
+    "fit": "不露脸可",
+    "level": "新手友好",
+    "monetize": "带货佣金",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "jiefang",
+    "name": "街访采访",
+    "fit": "露脸",
+    "level": "进阶",
+    "monetize": "品牌合作",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "ai-tool",
+    "name": "AI工具演示",
+    "fit": "不露脸首选",
+    "level": "新手友好",
+    "monetize": "工具推广/课程",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "vlog",
+    "name": "生活Vlog",
+    "fit": "露脸",
+    "level": "新手友好",
+    "monetize": "广告/带货",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "kepu",
+    "name": "知识科普",
+    "fit": "不露脸可",
+    "level": "中等",
+    "monetize": "课程/咨询",
+    "case_count": 3,
+    "hook_count": 2
+  },
+  {
+    "id": "fitness",
+    "name": "运动健身",
+    "fit": "露脸",
+    "level": "中等",
+    "monetize": "课程/带货",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "meishi",
+    "name": "美食探店",
+    "fit": "露脸",
+    "level": "新手友好",
+    "monetize": "探店/团购",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "shuma",
+    "name": "数码测评",
+    "fit": "不露脸可",
+    "level": "进阶",
+    "monetize": "带货/广告",
+    "case_count": 3,
+    "hook_count": 1
+  },
+  {
+    "id": "zhichang",
+    "name": "职场日常",
+    "fit": "露脸",
+    "level": "新手友好",
+    "monetize": "咨询/课程",
+    "case_count": 3,
+    "hook_count": 1
+  }
+]

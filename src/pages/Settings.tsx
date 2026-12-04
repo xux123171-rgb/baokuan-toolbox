@@ -1,0 +1,67 @@
+import type { Settings } from '../types'
+import { saveSettings } from '../lib/storage'
+import { useToast } from '../lib/useToast'
+
+export default function SettingsPage({ settings, setSettings }: {
+  settings: Settings
+  setSettings: (s: Settings) => void
+}) {
+  const { toast, show } = useToast()
+
+  function update(patch: Partial<Settings>) {
+    const next = { ...settings, ...patch }
+    setSettings(next)
+    saveSettings(next)
+  }
+
+  return (
+    <>
+      <div className="card">
+        <div className="card-title">运行模式</div>
+        <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>
+          默认使用<b style={{ color: 'var(--text)' }}>本地规则引擎</b>——无需任何配置、离线可用、隐私友好，拆解评分完全在本机完成。
+          如需 AI 生成更灵活的改编脚本，可在下方填入任意 OpenAI 兼容的 API（支持 DeepSeek / 通义 / 智谱 等）。
+        </p>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={settings.useAI}
+            onChange={(e) => update({ useAI: e.target.checked })}
+            style={{ width: 18, height: 18 }}
+          />
+          启用 AI 增强改编（需 API Key）
+        </label>
+      </div>
+
+      <div className="card">
+        <div className="card-title">AI 接口配置</div>
+        <div style={{ display: 'grid', gap: 14 }}>
+          <div>
+            <label>API Base URL</label>
+            <input type="text" value={settings.aiBaseUrl} onChange={(e) => update({ aiBaseUrl: e.target.value })} placeholder="https://api.openai.com/v1" />
+          </div>
+          <div>
+            <label>API Key</label>
+            <input type="password" value={settings.aiApiKey} onChange={(e) => update({ aiApiKey: e.target.value })} placeholder="sk-...（仅保存在本机浏览器）" />
+          </div>
+          <div>
+            <label>模型名</label>
+            <input type="text" value={settings.aiModel} onChange={(e) => update({ aiModel: e.target.value })} placeholder="gpt-4o-mini" />
+          </div>
+        </div>
+        <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 12 }}>
+          🔒 Key 只存在你自己的浏览器 localStorage 里，不会上传到任何服务器。AI 不可用时会自动降级为本地引擎，功能不中断。
+        </p>
+        <button className="btn btn-ghost btn-sm" style={{ marginTop: 14 }} onClick={() => { update({ aiBaseUrl: 'https://api.openai.com/v1', aiApiKey: '', aiModel: 'gpt-4o-mini', useAI: false }); show('已重置') }}>重置配置</button>
+      </div>
+
+      <div className="card">
+        <div className="card-title">数据与隐私</div>
+        <p style={{ fontSize: 13, color: 'var(--muted)' }}>
+          所有报告、设置均保存在本地浏览器，不联网、不上传。清除浏览器数据会一并删除。你可以随时在「拆解工作台」复制 Markdown 报告做备份。
+        </p>
+      </div>
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  )
+}

@@ -1,59 +1,89 @@
-# 爆款工具箱 · 我的私用手册
+# 爆款工作台
 
-一个能一直更新的创作者工具箱：爆款赛道库、拆解库、舞蹈专区、拍摄、剪辑、文案、热点日历、避坑库 + 登录、积分、邀请推广、会员、社区、后台。
+> 把爆款拆成可执行的规则 —— 一个真正能跑的中文爆款内容拆解工具。
 
-不是纯 HTML 静态页，是 **前端 + 后端 + 数据库** 的完整应用。
+贴一段文案，立刻得到**钩子诊断 + 6 维可解释评分 + 结构拆解 + 改编脚本 + A/B 变体**。全部本地运行，无需后端、无需注册、隐私友好。
 
-## 快速跑起来
+## 它解决什么问题
+
+市面上大多数"爆款工具"要么只给数据榜单（蝉妈妈/新榜），要么是一份静态知识库（给人看的清单），**缺少"把一条内容拆成可执行规则"这一步**。这个工具做的就是这一步：
+
+- ❌ 不是静态清单：`hooks.json` 里每条钩子都带 `template / trap / match正则 / 评分`，可被程序匹配和打分
+- ❌ 不是黑箱打分：每个分数都附带**证据**（为什么给这个分）和**改进建议**
+- ✅ 贴文案即出报告：从"看别人怎么做"变成"我这段该怎么改"
+
+## 快速开始
 
 ```bash
 npm install
-cp .env.example .env
-# 去 https://supabase.com 建项目，把 URL 和 anon key 填到 .env
-# 在 Supabase SQL Editor 里先跑 supabase/schema.sql，再跑 supabase/seed.sql
-npm run dev
-# 打开 http://localhost:5173
+npm run dev        # 开发模式 → http://localhost:5173
 ```
 
-手机和电脑打开同一个地址都能用。手机是底部导航，电脑是左侧边栏。
-
-## 推到 GitHub
+生产构建：
 
 ```bash
-git init
-git add .
-git commit -m "feat: 爆款工具箱完整版"
-git branch -M main
-git remote add origin https://github.com/你的用户名/baokuan-toolbox.git
-git push -u origin main
+npm run build      # 类型检查 + 打包到 dist/
+npm run preview    # 本地预览构建产物
 ```
 
-## 怎么更新内容（不用改代码）
+数据自检（防止结构化数据退化）：
 
-- 赛道 / 案例 / 文案都在 `src/data/*.json` 里，改 JSON 就能更新。
-- 也可以在应用里的「我的后台」直接新增赛道和案例，会写到数据库。
-- 详细看 `docs/UPDATE.md`
+```bash
+npm run validate
+```
 
-## 部署
+## 功能
 
-- 前端：Vercel / Netlify，选 Vite 项目
-- 后端 + 数据库：Supabase（PostgreSQL）
-- 域名 + 备案：国内用手机号短信和微信登录要备案，见 `docs/DEPLOY.md`
+| 模块 | 说明 |
+|---|---|
+| ⚡ 拆解工作台 | 贴文案 → 6 维评分（附证据）+ 命中公式 + 报告 + 改编脚本 + A/B 变体 + 屏幕文字 + 翻车提醒 |
+| 📚 案例库 | 36 条深度拆解，每条带 Viral DNA（逐镜时间轴 / 关键词锚点 / 情绪曲线 / 转化逻辑），可按赛道筛选、搜索 |
+| 🗂 我的报告 | 本地保存历史报告（最多 50 条），一键复制 Markdown |
+| ⚙️ 设置 | 可选接入任意 OpenAI 兼容 API 做 AI 增强改编；不填则用内置本地引擎 |
+
+**运行模式**：
+- **本地引擎（默认）**：零配置、离线可用、隐私友好，评分与拆解完全在本机完成。
+- **AI 增强（可选）**：填入 API Key 后，改编脚本更灵活；Key 只存本机浏览器。AI 不可用时自动降级，功能不中断。
+
+## 项目结构
+
+```
+src/
+├── types.ts              # 数据契约（核心）
+├── data/
+│   ├── tracks.json       # 12 赛道
+│   ├── breakdowns.json   # 36 条拆解（含 Viral DNA）
+│   └── hooks.json        # 16 条结构化钩子公式（template/trap/match/score）
+├── lib/
+│   ├── scoring.ts        # 可解释 6 维评分引擎
+│   ├── analyzer.ts       # 拆解引擎（本地规则 + AI 增强双通道）
+│   ├── storage.ts        # 本地持久化 + Markdown 导出
+│   └── useToast.ts
+├── pages/                # 4 个页面
+└── App.tsx
+scripts/
+├── build_data.py         # 原始数据 → 结构化数据（构建期）
+└── validate-data.mjs     # 数据契约校验
+docs/
+└── 爆款内容工作台_企业级项目方案.md   # 完整立项/商业/技术方案
+```
+
+## 数据从哪来
+
+原始数据（36 条拆解 + 12 赛道）来自用户提供的项目，`scripts/build_data.py` 将其升级为结构化数据：
+- 每条拆解补充 `dna`（钩子点 / 逐镜 beats / 关键词 / 情绪曲线 / 转化逻辑）和质量分
+- 钩子库重建为带 `template / example / on_screen / trap / match正则 / score_base` 的可执行结构
+
+运行 `python3 scripts/build_data.py` 可从源数据重新生成（源数据路径见脚本头部）。
 
 ## 技术栈
 
-- 前端：Vite + React + TypeScript + Tailwind
-- 后端：Supabase（PostgreSQL + Auth + Storage + Edge Functions）
-- 数据：JSON（公开内容）+ Supabase 表（用户私有数据）
-- 离线：PWA + IndexedDB
+React 18 + TypeScript + Vite 5。无 UI 框架、无后端、无数据库——**刻意保持简单**，因为 MVP 阶段要验证的是"有没有人用"，不是架构。
 
-## 目录
+## 路线图与商业方案
 
-```
-src/            前端
-src/data/       公开内容 JSON（赛道、案例、文案）
-src/lib/        Supabase、积分规则
-supabase/       建表 SQL + 种子数据
-docs/           更新、推广、部署文档
-public/         图标、海报模板
-```
+见 [`docs/爆款内容工作台_企业级项目方案.md`](docs/爆款内容工作台_企业级项目方案.md)：涵盖市场定位、数据模型、AI 流水线、技术架构、定价获客、合规风险与 18 个月路线图。
+
+## 状态
+
+✅ 可落地运行版本。已通过：数据契约校验、TypeScript 严格模式构建、真实浏览器端到端交互测试（贴文案 → 出报告）。
