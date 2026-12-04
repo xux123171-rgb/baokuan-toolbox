@@ -6,7 +6,7 @@
     "level": "新手友好",
     "monetize": "课程/咨询/广告",
     "case_count": 3,
-    "hook_count": 2
+    "hook_count": 3
   },
   {
     "id": "bianzhuang",
@@ -15,7 +15,7 @@
     "level": "中等",
     "monetize": "带货/品牌合作",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 3
   },
   {
     "id": "juqing",
@@ -33,7 +33,7 @@
     "level": "新手友好",
     "monetize": "带货佣金",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 2
   },
   {
     "id": "jiefang",
@@ -42,7 +42,7 @@
     "level": "进阶",
     "monetize": "品牌合作",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 3
   },
   {
     "id": "ai-tool",
@@ -51,7 +51,7 @@
     "level": "新手友好",
     "monetize": "工具推广/课程",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 2
   },
   {
     "id": "vlog",
@@ -69,7 +69,7 @@
     "level": "中等",
     "monetize": "课程/咨询",
     "case_count": 3,
-    "hook_count": 2
+    "hook_count": 3
   },
   {
     "id": "fitness",
@@ -78,7 +78,7 @@
     "level": "中等",
     "monetize": "课程/带货",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 3
   },
   {
     "id": "meishi",
@@ -87,7 +87,7 @@
     "level": "新手友好",
     "monetize": "探店/团购",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 3
   },
   {
     "id": "shuma",
@@ -105,6 +105,6 @@
     "level": "新手友好",
     "monetize": "咨询/课程",
     "case_count": 3,
-    "hook_count": 1
+    "hook_count": 3
   }
 ]
