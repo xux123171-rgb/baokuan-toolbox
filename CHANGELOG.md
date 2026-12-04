@@ -4,7 +4,7 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.1.0] - 2026-12-05
 
 ### 视觉与设计
 - 全面重塑 UI 为「编辑杂志 / Editorial」风格：暖纸底色 + 墨色文字 + 朱红印章强调，衬线展示字（Noto Serif SC）+ 无衬线正文 + 等宽数字（IBM Plex Mono）

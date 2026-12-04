@@ -8,6 +8,13 @@
 
 贴一段文案，立刻得到**钩子诊断 + 6 维可解释评分 + 结构拆解 + 改编脚本 + A/B 变体**。纯前端、无需后端、无需注册，数据只存在你自己的浏览器里。
 
+![拆解工作台](docs/screenshots/workbench.png)
+
+<p align="center">
+  <img src="docs/screenshots/hookforge.png" width="49%" alt="钩子工坊" />
+  <img src="docs/screenshots/mobile.png" width="16%" alt="移动端" />
+</p>
+
 ## 功能
 
 | 模块 | 说明 |
