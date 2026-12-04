@@ -4,23 +4,26 @@ import HookForge from './pages/HookForge'
 import Library from './pages/Library'
 import Reports from './pages/Reports'
 import SettingsPage from './pages/Settings'
+import Toolbox from './pages/Toolbox'
 import type { Report, Settings } from './types'
 import { loadReports, loadSettings, saveSettings } from './lib/storage'
 import { resolveTheme, nextThemePref, themeLabel } from './lib/theme'
 
-type Tab = 'workbench' | 'forge' | 'library' | 'reports' | 'settings'
+type Tab = 'workbench' | 'forge' | 'toolbox' | 'library' | 'reports' | 'settings'
 
 const NAV: { key: Tab; icon: string; label: string; idx: string; crumb: string }[] = [
   { key: 'workbench', icon: '⚡', label: '拆解工作台', idx: '01', crumb: 'WORKBENCH / 拆解' },
   { key: 'forge', icon: '🪝', label: '钩子工坊', idx: '02', crumb: 'HOOK FORGE / 生成' },
-  { key: 'library', icon: '📚', label: '爆款案例库', idx: '03', crumb: 'LIBRARY / 案例' },
-  { key: 'reports', icon: '🗂', label: '我的报告', idx: '04', crumb: 'ARCHIVE / 报告' },
-  { key: 'settings', icon: '⚙️', label: '设置', idx: '05', crumb: 'SETTINGS / 配置' },
+  { key: 'toolbox', icon: '🧰', label: '工具箱', idx: '03', crumb: 'TOOLBOX / 工具' },
+  { key: 'library', icon: '📚', label: '爆款案例库', idx: '04', crumb: 'LIBRARY / 案例' },
+  { key: 'reports', icon: '🗂', label: '我的报告', idx: '05', crumb: 'ARCHIVE / 报告' },
+  { key: 'settings', icon: '⚙️', label: '设置', idx: '06', crumb: 'SETTINGS / 配置' },
 ]
 
 const TITLES: Record<Tab, string> = {
   workbench: '拆解工作台',
   forge: '钩子工坊',
+  toolbox: '工具箱',
   library: '爆款案例库',
   reports: '我的报告',
   settings: '设置',
@@ -103,6 +106,7 @@ export default function App() {
             />
           )}
           {tab === 'forge' && <HookForge onSendToWorkbench={sendToWorkbench} />}
+          {tab === 'toolbox' && <Toolbox />}
           {tab === 'library' && <Library />}
           {tab === 'reports' && <Reports reports={reports} setReports={setReports} onGoWorkbench={() => setTab('workbench')} />}
           {tab === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} reports={reports} setReports={setReports} />}
