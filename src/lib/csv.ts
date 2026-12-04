@@ -13,17 +13,22 @@ export interface CsvRow {
   total: number
   grade: string
   dims: Array<{ label: string; score: number }>
+  /** 可选：口播时长（mm:ss）与合规等级，供二次分析 */
+  duration?: string
+  compliance?: string
 }
 
 /** 把批量拆解结果转成 CSV 字符串（含表头，无 BOM——BOM 由调用方按需添加） */
 export function batchToCsv(rows: CsvRow[]): string {
   const dimLabels = rows[0]?.dims.map((d) => d.label) || []
-  const header = ['序号', '总分', '评级', '文案', ...dimLabels.map((l) => `${l}分`)]
+  const extra = rows.some((r) => r.duration || r.compliance) ? ['口播时长', '合规等级'] : []
+  const header = ['序号', '总分', '评级', '文案', ...dimLabels.map((l) => `${l}分`), ...extra]
   const lines = [header.map(csvCell).join(',')]
   for (const r of rows) {
     lines.push([
       r.index, r.total, r.grade, r.text,
       ...r.dims.map((d) => d.score),
+      ...(extra.length ? [r.duration ?? '', r.compliance ?? ''] : []),
     ].map(csvCell).join(','))
   }
   return lines.join('\r\n')

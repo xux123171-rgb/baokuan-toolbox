@@ -7,6 +7,8 @@ import breakdownsData from '../data/breakdowns.json'
 import { saveReport, reportToMarkdown, downloadMarkdown } from '../lib/storage'
 import { useToast } from '../lib/useToast'
 import { cardColors, renderShareCard, downloadCard } from '../lib/sharecard'
+import { checkCompliance, complianceLevelLabel, CATEGORY_LABELS } from '../lib/compliance'
+import { estimateDuration, platformFit, platformStatusClass } from '../lib/platform'
 import BatchWorkbench from './BatchWorkbench'
 import CompareWorkbench from './CompareWorkbench'
 
@@ -132,6 +134,11 @@ export default function Workbench({ settings, onSaved, injectedText, onInjectedC
         <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 6 }}>
           提示：按 <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> 可快速开始拆解
         </p>
+        {input.trim().length >= 8 && (
+          <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
+            实时统计：{estimateDuration(input).chars} 字 · 口播约 {estimateDuration(input).mmss}
+          </p>
+        )}
         <div className="row" style={{ marginTop: 14, alignItems: 'flex-end' }}>
           <div>
             <label>赛道</label>
@@ -209,6 +216,53 @@ export default function Workbench({ settings, onSaved, injectedText, onInjectedC
               <button className="btn btn-ghost" onClick={() => result && downloadMarkdown(currentReport())}>下载 .md</button>
               <button className="btn btn-ghost" onClick={exportShareCard}>生成分享卡 PNG</button>
             </div>
+          </div>
+
+          <div className="card">
+            <div className="card-title"><span className="num">04</span> 发布体检 · 合规与平台适配</div>
+            {(() => {
+              const compliance = checkCompliance(input.trim())
+              const fits = platformFit(input.trim())
+              return (
+                <>
+                  <div className="block">
+                    <h4>合规体检 <span className={`chip ${compliance.level === 'clean' ? 'ok' : compliance.level === 'high' ? 'bad' : 'warn'}`} style={{ marginLeft: 8 }}>{complianceLevelLabel(compliance.level)}</span></h4>
+                    <p>{compliance.summary}</p>
+                    {compliance.hits.length > 0 && (
+                      <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
+                        {compliance.hits.map((h, i) => (
+                          <div key={i} className="hook-card" style={{ padding: '10px 14px' }}>
+                            <div style={{ fontSize: 13 }}>
+                              <b>「{h.word}」</b>
+                              <span className="chip" style={{ margin: '0 8px' }}>{CATEGORY_LABELS[h.category]}</span>
+                              <span style={{ color: 'var(--muted)' }}>→ 建议改为：{h.suggestion}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="block">
+                    <h4>平台适配（按当前字数 {estimateDuration(input.trim()).chars} 字）</h4>
+                    <div className="stat-grid" style={{ marginTop: 10 }}>
+                      {fits.map((f) => (
+                        <div key={f.platform} className="stat-item" style={{ textAlign: 'left' }}>
+                          <div style={{ fontSize: 13, fontWeight: 600 }}>
+                            {f.icon} {f.platform}
+                            <span className={`chip ${platformStatusClass(f.status)}`} style={{ marginLeft: 8 }}>{f.statusLabel}</span>
+                          </div>
+                          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>{f.advice}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="block">
+                    <h4>口播时长</h4>
+                    <p>{estimateDuration(input.trim()).chars} 字，按 250 字/分钟估算，口播约 <b>{estimateDuration(input.trim()).mmss}</b>（含句末停顿）。抖音建议控制在 1 分钟内，超时优先砍中段铺垫。</p>
+                  </div>
+                </>
+              )
+            })()}
           </div>
         </>
       )}

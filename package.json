@@ -1,7 +1,7 @@
 {
   "name": "baokuan-workbench",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "中文爆款内容工作台：贴文案 → 结构化拆解 → 可解释评分 → 改编脚本",
   "scripts": {

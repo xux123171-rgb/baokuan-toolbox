@@ -399,6 +399,10 @@ input[type=range] { accent-color: var(--accent); }
 .batch-score.low { color: var(--accent); border-color: var(--accent); }
 .batch-grade { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 700; color: var(--muted); width: 16px; flex-shrink: 0; }
 .batch-text { flex: 1; font-size: var(--fs-base); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-meta { font-size: var(--fs-xs); color: var(--muted); flex-shrink: 0; font-family: var(--font-mono); }
+.chip.ok { border-color: var(--forest); color: var(--forest); }
+.chip.warn { border-color: var(--gold); color: var(--gold); }
+.chip.bad { border-color: var(--accent); color: var(--accent); }
 .batch-toggle { font-size: var(--fs-xs); color: var(--muted); flex-shrink: 0; font-family: var(--font-mono); }
 .batch-detail { padding: 6px 16px 16px; background: var(--surface); border-top: 1px solid var(--rule); }
 @media (max-width: 640px) {

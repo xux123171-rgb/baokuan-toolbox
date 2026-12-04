@@ -6,6 +6,8 @@ import tracksData from '../data/tracks.json'
 import { saveReport, reportToMarkdown, downloadTextFile } from '../lib/storage'
 import { batchToCsvWithBom, type CsvRow } from '../lib/csv'
 import { useToast } from '../lib/useToast'
+import { checkCompliance, complianceLevelLabel } from '../lib/compliance'
+import { estimateDuration } from '../lib/platform'
 
 const tracks = tracksData as any[]
 const MAX = 20
@@ -101,13 +103,18 @@ export default function BatchWorkbench({ settings, onSaved }: {
   /** 导出 CSV（带 UTF-8 BOM，Excel 打开中文不乱码），方便做数据透视或二次分析 */
   function downloadCsv() {
     if (!items.length) return
-    const rows: CsvRow[] = items.map((it, i) => ({
-      index: i + 1,
-      text: it.text,
-      total: it.score.total,
-      grade: it.score.grade,
-      dims: it.score.dimensions.map((d) => ({ label: d.label, score: d.score })),
-    }))
+    const rows: CsvRow[] = items.map((it, i) => {
+      const compliance = checkCompliance(it.text)
+      return {
+        index: i + 1,
+        text: it.text,
+        total: it.score.total,
+        grade: it.score.grade,
+        dims: it.score.dimensions.map((d) => ({ label: d.label, score: d.score })),
+        duration: estimateDuration(it.text).mmss,
+        compliance: complianceLevelLabel(compliance.level),
+      }
+    })
     downloadTextFile(batchToCsvWithBom(rows), `批量爆款拆解_${items.length}条_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8')
     show('已下载 .csv 文件')
   }
@@ -172,10 +179,14 @@ export default function BatchWorkbench({ settings, onSaved }: {
                     <span className={`batch-score ${it.score.total >= 68 ? 'hi' : it.score.total >= 55 ? 'mid' : 'low'}`}>{it.score.total}</span>
                     <span className="batch-grade">{it.score.grade}</span>
                     <span className="batch-text">{it.text}</span>
+                    <span className="batch-meta">{estimateDuration(it.text).mmss}</span>
                     <span className="batch-toggle">{it.expanded ? '收起 ▲' : '展开 ▼'}</span>
                   </div>
                   {it.expanded && (
                     <div className="batch-detail">
+                      <div className="block"><h4>发布体检 <span className={`chip ${checkCompliance(it.text).level === 'clean' ? 'ok' : checkCompliance(it.text).level === 'high' ? 'bad' : 'warn'}`}>{complianceLevelLabel(checkCompliance(it.text).level)}</span></h4>
+                        <p>{checkCompliance(it.text).hits.length === 0 ? '未命中风险词库' : checkCompliance(it.text).hits.map((h) => `「${h.word}」→ ${h.suggestion}`).join('；')}</p>
+                      </div>
                       <div className="block"><h4>钩子诊断</h4><p>{it.breakdown.hook}</p></div>
                       <div className="block"><h4>结构拆解</h4><ol>{it.breakdown.structure.map((s, j) => <li key={j}>{s}</li>)}</ol></div>
                       <div className="block"><h4>改编脚本</h4><pre className="script">{it.breakdown.rewrite}</pre></div>
