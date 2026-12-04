@@ -1,0 +1,6 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body{ background:#FAF7F2; color:#1A1A1A; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.card{ background:#fff; border:1px solid #EDE6D6; border-radius:14px; }
+.btn{ background:#1A1A1A; color:#fff; border-radius:999px; padding:10px 18px; font-size:14px; }
+.btn-light{ background:#FFF3E6; color:#8A3B12; border-radius:999px; padding:8px 14px; font-size:13px; }
+.chip{ background:#FFF3E6; border:1px solid #F0D9B5; border-radius:999px; padding:4px 10px; font-size:12px; }
